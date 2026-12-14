@@ -14,8 +14,14 @@ const devOrigins = [
 const nextConfig = {
   reactStrictMode: true,
   devIndicators: false,
-  allowedDevOrigins: useDemoProxy || tunnelHost ? devOrigins : undefined,
+  allowedDevOrigins: useDemoProxy || tunnelHost || process.env.LASTMILE_API_PROXY_ORIGIN ? devOrigins : undefined,
   async rewrites() {
+    // V2 share mode (main.py --share): the browser calls /lastmile-api/* on the app's own
+    // origin and Next.js forwards it to the FastAPI backend, so one public tunnel is enough.
+    const v2Origin = process.env.LASTMILE_API_PROXY_ORIGIN;
+    if (v2Origin) {
+      return [{ source: "/lastmile-api/:path*", destination: `${v2Origin}/:path*` }];
+    }
     if (!useDemoProxy) return [];
 
     const origin = process.env.LASTMILE_DEMO_API_ORIGIN ?? "http://127.0.0.1:8000";

@@ -9,6 +9,13 @@ V2 is an MVP for the S05 package (simulated rewards, reward tiers, cross-platfor
 - Contract (API): `docs/api/contract.md`
 - Verification report: `docs/report/s01-s05-report.md`
 
+## Run everything
+
+```powershell
+python main.py
+```n
+With no arguments `main.py` installs what is missing, then starts the API (:8000), the courier app (:3000), the presentation deck from `../lastmile-br-presentation/my-deck` (:4176), and public Cloudflare quick-tunnel links for the app and the deck. Each start uses a fresh SQLite database seeded from `data/dataset`. Options: `--no-share` (local only), `--no-presentation`, `--api-only`, `--skip-install`, `--extraction-mode live|fixture|manual`, `--api-port/--app-port/--deck-port`. Public links need `cloudflared` and last only while the process runs. Ctrl+C stops everything.
+
 ## Requirements
 
 - Windows 11 with PowerShell 7+ (commands below use PowerShell; Git Bash also works for the same commands)
