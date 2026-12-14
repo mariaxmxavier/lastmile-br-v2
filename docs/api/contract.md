@@ -237,6 +237,7 @@ Response `200`:
     "label": "Silver",
     "amount_per_delivery": {"amount": "0.50", "currency": "BRL"},
     "assignment": "Atribuição cíclica por índice do entregador.",
+    "position": {"courier_index": 1, "cycle_position": 1, "cycle_length": 3},
     "provenance": "synthetic"
   },
   "conventional_delivery_payment": {
@@ -300,7 +301,11 @@ Response `200`:
       "amount_per_delivery": {"amount": "0.50", "currency": "BRL"},
       "criteria": {
         "assignment": "Atribuição cíclica por índice do entregador (1 → Silver, 2 → Gold, 3 → Platinum, repete).",
-        "performance_threshold": null
+        "performance_threshold": null,
+        "source_quote": "Tiers are assigned cyclically by courier index.",
+        "source_path": "data/dataset/scenarios/S05.json",
+        "source_field": "experimental_reward_rules.tier_assignment",
+        "thresholds_note": "Limites reais de progressão de nível estão fora do escopo: o dataset não define nenhum."
       },
       "provenance": "synthetic",
       "source": "data/dataset/scenarios/S05.json#experimental_reward_rules"
@@ -309,7 +314,7 @@ Response `200`:
 }
 ```
 
-`performance_threshold` is `null` because the dataset defines no threshold. Do not invent one. Gold and Platinum entries follow the same shape with amounts `1.00` and `1.50`.
+`position.courier_index` is the 1-based rank of the courier by `courier_id`; `cycle_position` is `(index - 1) mod 3 + 1`. `source_quote` is read verbatim from the S05 file. `performance_threshold` is `null` because the dataset defines no threshold. Do not invent one. Gold and Platinum entries follow the same shape with amounts `1.00` and `1.50`.
 
 ---
 
@@ -432,13 +437,30 @@ Response `201`:
   "origin": "submitted",
   "revision": 1,
   "provenance": "reported",
-  "review": {"status": "confirmed", "decision": "confirmed_by_submitter", "reviewed_at": "2026-12-14T12:00:00Z"}
+  "review": {"status": "confirmed", "decision": "confirmed_by_submitter", "reviewed_at": "2026-12-14T12:00:00Z"},
+  "submitter_token": "3f9c...",
+  "redacted": false,
+  "redactions": []
 }
 ```
 
+`submitter_token` is returned only here. It is a demo mechanism, not real authentication: a per-process HMAC of the report id, valid until the server restarts. Send it as header `X-Submitter-Token` to read the raw text of that report. The submit response itself carries the raw text because the caller just sent it.
+
 Errors: `422` for invalid `kind`, empty or oversized `text`, or unknown `destination_id`/`courier_id`/`delivery_id`.
 
+### `GET /api/reports/pending`
+
+Review queue: seeded research reports (`origin: "seed"`) with no review yet, always redacted. Optional query `destination_id`. Reports that were reviewed (accepted, corrected or rejected) leave the queue. Each item has the report fields below, `redacted: true`, `redactions`, and `extraction_drafts`.
+
+```json
+{"reports": [{"report_id": "RPT-0101", "origin": "seed", "text": "...", "redacted": true, "redactions": [], "review": {"status": "pending", "decision": null, "reviewed_at": null}}], "count": 1}
+```
+
+To review one: `POST /api/reports/{id}/extractions`, then `POST /api/drafts/{draft_id}/review`. Only confirmed reports appear in guidance.
+
 ### `GET /api/reports/{report_id}`
+
+Redaction rule: text, revision text and `redactions` follow the Redaction section for every caller except the submitter. Without a valid `X-Submitter-Token` for this report (or for any seeded report) the response has `redacted: true` and personal data and access codes are replaced. With the matching token the raw text is returned with `redacted: false`. A token never unlocks another report.
 
 Response `200`: the report above plus `revisions`:
 
@@ -465,7 +487,7 @@ Request (any subset; at least one field):
 {"text": "Entrei pela lateral, a principal estava fechada.", "kind": "entrance", "source_date": "2026-11-01"}
 ```
 
-Response `200`: the report with `revision` incremented. Review status is unchanged by a correction. A correction to a `pending` report keeps it `pending` until confirmed.
+Response `200`: the report (redacted unless `X-Submitter-Token` matches) with `revision` incremented. Review status is unchanged by a correction. A correction to a `pending` report keeps it `pending` until confirmed.
 
 Errors: `404` unknown report. `422` empty body or invalid fields.
 
@@ -492,7 +514,7 @@ Request:
 {"preferred_mode": "live"}
 ```
 
-`preferred_mode`: `live` (default) or `fixture`. Execution order: `live` tries the local model (Ollama, `llama3.2:3b`). If the model is unreachable or returns invalid output, it falls back to `fixture` when a matching research evaluation case exists, otherwise to `manual_fallback`. `manual_fallback` returns a draft with every field unknown, so the person fills it in.
+`preferred_mode`: `live`, `fixture` or `manual`. When omitted, the backend default comes from the env `LASTMILE_EXTRACTION_MODE` (`live`, `fixture` or `manual`; `live` if unset). `manual` skips the model and fixtures and returns an all-unknown `manual_fallback` draft. Execution order for `live`: `live` tries the local model (Ollama, `llama3.2:3b`). If the model is unreachable or returns invalid output, it falls back to `fixture` when a matching research evaluation case exists, otherwise to `manual_fallback`. `manual_fallback` returns a draft with every field unknown, so the person fills it in.
 
 Response `201`:
 
@@ -502,11 +524,13 @@ Response `201`:
   "report_id": "RPT-0001",
   "source_date": "2026-11-01",
   "mode": "live",
+  "fallback_reason": null,
   "model_config": {
     "runtime": "ollama",
     "model": "llama3.2:3b",
     "temperature": 0,
-    "prompt_version": "extraction-pt-v1",
+    "seed": 7,
+    "prompt_version": "extraction-pt-v2",
     "prompt_sha256": null,
     "sdk": null
   },
@@ -541,11 +565,15 @@ Validation the backend must enforce before returning a draft:
 
 `mode` tells the reviewer what produced the draft: `live` (model output), `fixture` (a research evaluation case, returned unchanged), or `manual_fallback` (no model output).
 
+`fallback_reason` is `null` unless a `live` attempt did not produce a live draft. Otherwise it is one of `timeout`, `connection_error` (unreachable or HTTP error), `invalid_json`, `schema_error` (wrong keys or types) or `ungrounded` (the model proposed values but none is supported by the report text). The draft `mode` is then `fixture` or `manual_fallback`, and the reason is logged by the backend. A requested `fixture` or `manual` mode has `fallback_reason: null`.
+
+A numeric `wait_minutes` is grounded when its quote contains the number as digits or as Portuguese words (for example `vinte e cinco`, `meia hora`). The model timeout defaults to 120 s (`LASTMILE_EXTRACTION_TIMEOUT`), and a seed (`LASTMILE_EXTRACTION_SEED`) is sent to Ollama.
+
 Errors: `404` unknown report or disabled feature. `422` when the report is empty.
 
 ### `GET /api/drafts/{draft_id}`
 
-Returns the draft above, including the current `review` state.
+Returns the draft above, including the current `review` state. Candidate values, evidence quotes and unknown reasons are redacted (`redacted: true`, `redactions`) unless `X-Submitter-Token` matches the draft's report. `POST /api/reports/{id}/extractions` applies the same rule to its response.
 
 ---
 
@@ -583,10 +611,12 @@ Response `200`:
     "published_fields": {"entrance": "lateral"},
     "text": "Entrei pela lateral. A principal estava fechada.",
     "redactions": []
-  }
+  },
+  "guidance": {"destination_id": "DST001", "guidance": [], "conflicts": [], "unconfirmed_report_count": 0}
 }
 ```
 
+- `guidance` is the destination's refreshed guidance (same shape as `GET /api/destinations/{id}/guidance`), also returned for `reject`, so the UI need not reload.
 - `accept` stores decision `accepted`. `correct` stores decision `corrected` with the corrected values. `reject` stores decision `rejected`.
 - Accept and correct publish the report (`report_review_status: "confirmed"`). Reject leaves the report `pending`, and `published` is `null`.
 - `reviewed_at` is stored in the review record, separately from the draft's `created_at`. It is UTC.
@@ -594,6 +624,43 @@ Response `200`:
 - A draft can be reviewed once. A second review returns `409` with `{"detail": "Rascunho já revisado."}`.
 
 Errors: `404` unknown draft or disabled feature. `409` already reviewed. `422` invalid action, or `corrected_fields` missing for `correct` or present for `accept`/`reject`.
+
+---
+
+## 7. Market evidence
+
+Market evidence is context about the delivery market, not a LastMile feature. It is available in both S01 and S05 and is not gated by a scenario flag. Rows come from `data/dataset/market-evidence`; unknown cells are `null`.
+
+### `GET /api/market-evidence`
+
+`200`:
+
+```json
+{
+  "scenario_id": "S01",
+  "context_only": true,
+  "items": [
+    {
+      "evidence_id": "EV001",
+      "source": {
+        "source_id": "Q11.2-minimal-data:DS01",
+        "name": "...", "origin": "...", "date_or_period": "...", "geography": null,
+        "granularity": "...", "access": "...", "license_status": "CC BY 4.0 (...)",
+        "restrictions": "...", "catalog_path": "..."
+      },
+      "disclosure": "full",
+      "description": "Median delivery distance ...",
+      "value": "2.8", "unit": "km", "period": "2026-11",
+      "scope": "...", "platform": null,
+      "provenance": "real_aggregate",
+      "verification_state": "reported_by_source",
+      "reference": "..."
+    }
+  ]
+}
+```
+
+`disclosure` is `full` only when the source's `license_status` names an open license (CC BY, CC0, MIT, Apache, ODbL, CDLA) with no blocker (non-commercial, contractual, private, unknown, unverified). Otherwise it is `metadata_only`: `description`, `value`, `unit` and `scope` are `null`, while `source`, `period`, `provenance` and `verification_state` stay visible. `value` is text as published by the source.
 
 ---
 
@@ -611,3 +678,4 @@ Five fixture-based AI evaluations are run separately by a harness (out of this c
 ## Out of scope
 
 Payouts, settlement, reversal, contest operations, real iFood or competitor integrations, open-ended route chat, autonomous assistant actions, and any business-impact metric (retention, incremental orders, contribution margin are reported as unmeasured).
+

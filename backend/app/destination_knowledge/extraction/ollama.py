@@ -1,4 +1,4 @@
-"""Ollama adapter: one JSON-mode chat call per report, with temperature 0."""
+"""Ollama adapter: one structured-output chat call per report, temperature 0 and a seed."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import httpx
 from .config import ExtractionConfig
 from .errors import InvalidModelOutputError, ModelUnavailableError
 from .prompt import build_messages
+from .schema import output_json_schema
 
 
 class OllamaAdapter:
@@ -64,20 +65,35 @@ class OllamaAdapter:
             "model": self._config.model,
             "messages": build_messages(report_text),
             "stream": False,
-            "format": "json",
-            "options": {"temperature": self._config.temperature},
+            "format": output_json_schema(),
+            "options": {
+                "temperature": self._config.temperature,
+                "seed": self._config.seed,
+            },
         }
         try:
             response = self._client.post("/api/chat", json=payload)
+        except httpx.TimeoutException as error:
+            raise ModelUnavailableError(
+                f"Tempo esgotado: {error}", reason="timeout"
+            ) from error
         except httpx.HTTPError as error:
-            raise ModelUnavailableError(str(error)) from error
+            raise ModelUnavailableError(str(error), reason="connection_error") from error
         if response.status_code != 200:
-            raise ModelUnavailableError(f"Ollama respondeu HTTP {response.status_code}")
+            raise ModelUnavailableError(
+                f"Ollama respondeu HTTP {response.status_code}",
+                reason="connection_error",
+            )
         try:
             body = response.json()
             content = body["message"]["content"]
         except (ValueError, KeyError, TypeError) as error:
-            raise InvalidModelOutputError("Resposta do Ollama sem conteúdo") from error
+            raise InvalidModelOutputError(
+                "Resposta do Ollama sem conteúdo", reason="schema_error"
+            ) from error
         if not isinstance(content, str):
-            raise InvalidModelOutputError("Conteúdo do Ollama não é texto")
+            raise InvalidModelOutputError(
+                "Conteúdo do Ollama não é texto", reason="schema_error"
+            )
         return content
+

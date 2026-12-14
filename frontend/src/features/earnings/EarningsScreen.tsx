@@ -3,6 +3,7 @@
 import { Card } from "../../ui/Card";
 import styles from "./EarningsScreen.module.css";
 import { ComparisonSection } from "./ComparisonSection";
+import { MarketContext } from "./MarketContext";
 import { Problem } from "./parts";
 import { RewardsSection, TiersSection } from "./RewardsSection";
 import { hasLastMileFeatures, scenarioLabel } from "./model";
@@ -43,6 +44,7 @@ export function EarningsScreen() {
           <ComparisonSection section={view.comparison} onRetry={view.retry} />
           <RewardsSection section={view.rewards} onRetry={view.retry} />
           <TiersSection section={view.tiers} current={current} onRetry={view.retry} />
+          <MarketContext />
         </>
       )}
     </div>

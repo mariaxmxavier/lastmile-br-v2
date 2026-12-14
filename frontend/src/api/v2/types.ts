@@ -133,6 +133,8 @@ export interface RewardTierRef {
   label: string;
   amount_per_delivery: Money;
   assignment: string;
+  /** Courier index and position in the seeded Silver/Gold/Platinum cycle. */
+  position?: { courier_index: number; cycle_position: number; cycle_length: number };
   provenance: "synthetic";
 }
 
@@ -188,6 +190,11 @@ export interface RewardTierCriteria {
     assignment: string;
     /** Always null: the research dataset defines no performance threshold. */
     performance_threshold: null;
+    /** Verbatim S05 rule text, its file path and field, and the out-of-scope note for real thresholds. */
+    source_quote?: string;
+    source_path?: string;
+    source_field?: string;
+    thresholds_note?: string;
   };
   provenance: "synthetic";
   source: string;

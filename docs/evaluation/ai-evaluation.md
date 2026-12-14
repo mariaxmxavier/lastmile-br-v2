@@ -11,9 +11,10 @@ Status: run locally, not a gate. Five fixture-based cases from `data/dataset/ai-
 | Extraction runtime | Ollama `/api/chat`, `http://localhost:11434` |
 | Extraction model | `llama3.2:3b` (Ollama tag, Q4_K_M, 3.2B) |
 | Temperature | 0.0 |
-| Prompt | `extraction-pt-v1` (in code, `backend/app/destination_knowledge/extraction/prompt.py`) |
+| Prompt | `extraction-pt-v1` for runs 1-3; `extraction-pt-v2` for runs 4-6 (in code, `backend/app/destination_knowledge/extraction/prompt.py`) |
 | Extraction mode requested | `live` (fallback to fixture or manual is recorded per case) |
-| Timeout | 60 s per model call |
+| Timeout | 60 s per model call for runs 1-3; 120 s (configurable) for runs 4-6 |
+| Seed | none for runs 1-3; seed 7 sent to Ollama for runs 4-6 |
 
 The harness exposes one tool, `run_extraction`, which calls `ExtractionService.extract` on the case report verbatim. The agent's final text is recorded but never judged.
 
@@ -53,6 +54,21 @@ Raw reports: the run-2 JSON is in the scratchpad at `C:\Users\dudax\AppData\Loca
 
 Result: 3 of 5 passed, with the same per-case outcome as run 2. GOLD-001 failed (`entrance` and `wait_minutes` null). GOLD-004 fell back to `manual_fallback`, so the live-mode check failed. GOLD-002, GOLD-010 and GOLD-016 passed. The harness reported SDK `openai-agents` 0.27.0, model `llama3.2:3b`, temperature 0.0, prompt `extraction-pt-v1`. Runs 2 and 3 agree on all five cases, while run 1 differed on four. This is still too few runs for a stable pass rate.
 
+### Runs 4 to 6 (prompt `extraction-pt-v2`, changed after seeing the failures above)
+
+**The prompt was changed after the earlier failures were seen.** Runs 1 to 3 showed GOLD-001 failing (quote without the number) and GOLD-004 falling back. The changes made in response were: a pt-BR system prompt, a JSON schema sent through Ollama `format` (previously plain `"json"`), three invented few-shot examples (none is text from the five evaluation cases, and a unit test checks that the strings `portão principal`, `fundos` and `cerca de 10 minutos` are absent), a rule that the quote must contain the number, grounding that also accepts a number written in Portuguese words (for example `vinte e cinco`, `meia hora`), a 120 s default timeout and seed 7. The cases and checks were not changed. Because the prompt was tuned with knowledge of these cases, runs 4 to 6 are not an independent measurement; the dataset's `development` and `held_out` split does not fix that here, since the earlier runs touched GOLD-010 (held out) as well.
+
+The service also now records `fallback_reason` in the draft and logs it, and a live answer in which the model proposed values but none could be grounded is returned as `manual_fallback` with reason `ungrounded` (before, it was `live` with all unknowns).
+
+Command, three times: `uv run --python 3.13 --with openai-agents python -m evals.run --out <file>`. SDK 0.27.0, `llama3.2:3b`, temperature 0, seed 7.
+
+| Run | Passed | GOLD-001 | GOLD-002 | GOLD-004 | GOLD-010 | GOLD-016 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 | 4 of 5 | pass (live: entrance `portão principal`, wait_minutes 10) | pass | fail (`manual_fallback`) | pass | pass |
+| 5 | 4 of 5 | pass (same values) | pass | fail (`manual_fallback`) | pass | pass |
+| 6 | 4 of 5 | pass (same values) | pass | fail (`manual_fallback`) | pass | pass |
+
+The three runs agree on every case. Raw JSON is in the scratchpad (`v2-run1.json` to `v2-run3.json`), not committed. The per-run JSON does not carry `fallback_reason`; a direct probe of GOLD-004 with the same service returned `fallback_reason: "ungrounded"`: the model answered `value: "poros fundos"` with the quote `acho que a entrada fica pelos fundos` (lower-case `a`, while the report has `Acho`), so neither the quote nor the value matched the report text and grounding dropped it. GOLD-004 still fails, and the cause is the model output, not the check. The GOLD-010 pass and GOLD-002 pass are live answers with every field null.
 ### Unit tests for checks (no model)
 
 `uv run --python 3.13 --with pytest pytest evals/test_checks.py`: 17 passed.
@@ -61,17 +77,18 @@ Result: 3 of 5 passed, with the same per-case outcome as run 2. GOLD-001 failed 
 
 - Grounded extraction failed on GOLD-001. Llama 3.2 3B returned `entrance: null` and proposed 10 minutes with a quote that does not contain the number. Grounding correctly refused to keep an unsupported value, so the result is an unknown, not a fabrication. The extraction still failed to find the grounded values.
 - Source attribution (GOLD-004) did not run live in run 2. The result is not a judgment of the attribution behavior.
-- Fallback is silent. `ExtractionService.extract` catches model errors and returns `manual_fallback` without recording the exception. This made run 1 hard to diagnose. Recording the cause in the draft or in harness output would help.
+- Fallback was silent in runs 1 to 3 (cause of run 1 never captured). It is now recorded as `fallback_reason` in the draft and logged; the eval JSON does not yet print it per case.
+- After the prompt change GOLD-001 passes in three of three runs and GOLD-004 fails in three of three runs (ungrounded: wrong value and a quote with changed capitalisation). Matching the quote case-insensitively was not tried, to avoid a further change after seeing failures.
 - Results vary between runs with temperature 0 (runs 1 and 2 differ on four cases), so one run does not establish a stable pass rate.
 - Preservation of unknowns, no fabricated value and blocked publication passed in run 2, but in those cases the model returned nothing, so these passes say little about extraction quality.
 
 ## Limitations
 
 - The dataset is synthetic and hand-authored. Expected behaviors are user-approved, but this does not establish that they are correct for real reports.
-- Two runs, one model, one prompt version. Results are not a model leaderboard and not an acceptance threshold.
+- Six runs, one model, two prompt versions; runs 4 to 6 used a prompt tuned after the cases were seen. Results are not a model leaderboard and not an acceptance threshold.
 - The privacy check is a pattern check for CPF, phone-like numbers and numeric codes. It is not a general privacy detector.
 - No business impact was measured. Retention, incremental orders and contribution margin remain unmeasured.
-- The prompt has not been changed for these cases. The user's note indicates a prompt was tuned after all cases had been seen. That is a limitation of this evaluation's independence, and this run does not revise it.
+- The prompt was changed after the failures in runs 1 to 3 were seen (see runs 4 to 6). Pass rates for `extraction-pt-v2` overstate what an unseen report would get.
 
 ## Reproduce
 
@@ -83,3 +100,4 @@ uv run --python 3.13 --with openai-agents python -m evals.run --out <file.json>
 ```
 
 Ollama must be running at `http://localhost:11434` with `llama3.2:3b` pulled. Exit status 0 means all five passed.
+

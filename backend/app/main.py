@@ -20,6 +20,7 @@ from app import db
 from app.config import load_settings
 from app.destination_knowledge.router import router as destination_knowledge_router
 from app.earnings.router import router as earnings_router
+from app.market_evidence.router import router as market_evidence_router
 from app.rewards.router import router as rewards_router
 from app.scenarios.router import router as scenarios_router
 
@@ -68,6 +69,7 @@ def create_app(
     app.include_router(earnings_router, prefix="/api")
     app.include_router(rewards_router, prefix="/api")
     app.include_router(destination_knowledge_router, prefix="/api")
+    app.include_router(market_evidence_router, prefix="/api")
     return app
 
 

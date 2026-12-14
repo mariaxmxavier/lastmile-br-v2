@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { reviewDraft } from "../../api/v2/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ApiV2Error,
@@ -10,6 +11,7 @@ import {
   submitReport,
 } from "../../api/v2/client";
 import type { DestinationGuidance, ExtractionDraft, Report, ScenarioState } from "../../api/v2/types";
+import { listPendingReports } from "../reports/pendingApi";
 import { RouteAssistantScreen } from "./RouteAssistantScreen";
 
 vi.mock("../../api/v2/client", async (importOriginal) => {
@@ -21,10 +23,13 @@ vi.mock("../../api/v2/client", async (importOriginal) => {
     getDestinationGuidance: vi.fn(),
     submitReport: vi.fn(),
     createExtraction: vi.fn(),
+    reviewDraft: vi.fn(),
     correctReport: vi.fn(),
   };
 });
 
+vi.mock("../reports/pendingApi", () => ({ listPendingReports: vi.fn() }));
+const pendingMock = vi.mocked(listPendingReports);
 const getScenarioMock = vi.mocked(getScenario);
 const listMock = vi.mocked(listDestinations);
 const guidanceMock = vi.mocked(getDestinationGuidance);
@@ -110,6 +115,7 @@ beforeEach(() => {
   listMock.mockResolvedValue({ destinations: [{ destination_id: "DST001", destination_type: "residential", provenance: "synthetic", entrances: [] }] });
   guidanceMock.mockResolvedValue(guidance);
   submitMock.mockResolvedValue(savedReport);
+  pendingMock.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -163,7 +169,7 @@ describe("RouteAssistantScreen", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Extrair com IA" }));
 
     expect(await screen.findByText("Modo: ao vivo")).toBeTruthy();
-    expect(extractMock).toHaveBeenCalledWith("RPT-0100", "live");
+    expect(extractMock).toHaveBeenCalledWith("RPT-0100");
     expect(screen.getByText("Rascunho extraído com IA")).toBeTruthy();
   });
 
@@ -188,4 +194,28 @@ describe("RouteAssistantScreen", () => {
       }),
     );
   });
+
+  it("lists pending reports, reviews one, and refreshes guidance and queue without reload", async () => {
+    getScenarioMock.mockResolvedValueOnce(scenario(true));
+    pendingMock.mockResolvedValueOnce([savedReport]).mockResolvedValue([]);
+    extractMock.mockResolvedValueOnce({ ...draft, mode: "manual_fallback", fallback_reason: "connection_error" } as ExtractionDraft);
+    vi.mocked(reviewDraft).mockResolvedValueOnce({
+      draft_id: "DRF-0001",
+      review: { decision: "accepted", reviewed_at: "2026-12-14T12:05:00Z" },
+      review_status: "accepted",
+      published: null,
+    } as never);
+    render(<RouteAssistantScreen />);
+
+    expect(await screen.findByText("Relatos pendentes")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Revisar relato" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Extrair com IA" }));
+    expect(await screen.findByText(/O modelo local não está disponível\./)).toBeTruthy();
+
+    const guidanceCalls = guidanceMock.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "Rejeitar" }));
+    await waitFor(() => expect(guidanceMock.mock.calls.length).toBeGreaterThan(guidanceCalls));
+    await waitFor(() => expect(screen.getByText("Nenhum relato pendente neste destino.")).toBeTruthy());
+  });
 });
+

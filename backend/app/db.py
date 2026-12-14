@@ -157,6 +157,34 @@ CREATE TABLE report_reviews (
     reviewed_at TEXT NOT NULL
 );
 
+-- Market context (not a LastMile feature). Free-text access/license/restrictions kept as in the dataset.
+CREATE TABLE market_sources (
+    source_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    origin TEXT,
+    date_or_period TEXT,
+    geography TEXT,
+    granularity TEXT,
+    access TEXT,
+    license_status TEXT,
+    restrictions TEXT,
+    catalog_path TEXT
+);
+
+CREATE TABLE market_evidence (
+    evidence_id TEXT PRIMARY KEY,
+    source_id TEXT NOT NULL REFERENCES market_sources(source_id),
+    description TEXT NOT NULL,
+    value TEXT,
+    unit TEXT,
+    period TEXT,
+    scope TEXT,
+    platform TEXT,
+    provenance TEXT NOT NULL,
+    verification_state TEXT NOT NULL,
+    reference TEXT
+);
+
 CREATE TABLE scenario_state (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     scenario_id TEXT NOT NULL CHECK (scenario_id IN ('S01','S05')),
@@ -177,6 +205,8 @@ TABLES: tuple[str, ...] = (
     "report_revisions",
     "report_drafts",
     "report_reviews",
+    "market_sources",
+    "market_evidence",
     "scenario_state",
 )
 
@@ -403,8 +433,45 @@ def load_dataset(connection: sqlite3.Connection, dataset_dir: Path) -> None:
             for report in reports
         ],
     )
+    _load_market_evidence(connection, root / "market-evidence")
     _check_counts(connection, manifest)
     connection.commit()
+
+
+def _load_market_evidence(connection: sqlite3.Connection, folder: Path) -> None:
+    """Load market sources and evidence verbatim; empty cells stay NULL (unknown)."""
+
+    def cell(value: str | None) -> str | None:
+        return value if value not in (None, "") else None
+
+    sources = _read_csv(folder / "sources.csv")
+    connection.executemany(
+        "INSERT INTO market_sources (source_id, name, origin, date_or_period, geography, "
+        "granularity, access, license_status, restrictions, catalog_path) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            (
+                r["source_id"], r["name"], cell(r["origin"]), cell(r["date_or_period"]),
+                cell(r["geography"]), cell(r["granularity"]), cell(r["access"]),
+                cell(r["license_status"]), cell(r["restrictions"]), cell(r["catalog_path"]),
+            )
+            for r in sources
+        ],
+    )
+    evidence = _read_csv(folder / "evidence.csv")
+    connection.executemany(
+        "INSERT INTO market_evidence (evidence_id, source_id, description, value, unit, "
+        "period, scope, platform, provenance, verification_state, reference) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [
+            (
+                r["evidence_id"], r["source_id"], r["description"], cell(r["value"]),
+                cell(r["unit"]), cell(r["period"]), cell(r["scope"]), cell(r["platform"]),
+                _provenance(r["provenance"]), r["verification_state"], cell(r["reference"]),
+            )
+            for r in evidence
+        ],
+    )
 
 
 def _check_counts(connection: sqlite3.Connection, manifest: dict) -> None:

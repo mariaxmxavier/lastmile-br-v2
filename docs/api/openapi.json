@@ -1,0 +1,1703 @@
+{
+  "components": {
+    "schemas": {
+      "ConventionalPayment": {
+        "description": "Conventional iFood delivery payments, kept apart from simulated rewards.",
+        "properties": {
+          "delivery_count": {
+            "title": "Delivery Count",
+            "type": "integer"
+          },
+          "is_simulated": {
+            "const": false,
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "total",
+          "delivery_count",
+          "provenance",
+          "is_simulated"
+        ],
+        "title": "ConventionalPayment",
+        "type": "object"
+      },
+      "CorrectedField": {
+        "additionalProperties": false,
+        "description": "One reviewer correction: a candidate field and its final value (or null).",
+        "properties": {
+          "field": {
+            "enum": [
+              "entrance",
+              "wait_minutes",
+              "incident",
+              "payment_note"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "title": "CorrectedField",
+        "type": "object"
+      },
+      "CourierSimulatedRewards": {
+        "description": "Response for ``GET /api/couriers/{courier_id}/simulated-rewards``.",
+        "properties": {
+          "conventional_delivery_payment": {
+            "$ref": "#/components/schemas/ConventionalPayment"
+          },
+          "courier_id": {
+            "title": "Courier Id",
+            "type": "string"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryReward"
+            },
+            "title": "Deliveries",
+            "type": "array"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RewardRule"
+          },
+          "scenario_id": {
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "simulated_reward": {
+            "$ref": "#/components/schemas/SimulatedRewardSummary"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CourierTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "totals": {
+            "$ref": "#/components/schemas/CourierTotals"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "courier_id",
+          "rule",
+          "tier",
+          "conventional_delivery_payment",
+          "simulated_reward",
+          "deliveries",
+          "totals"
+        ],
+        "title": "CourierSimulatedRewards",
+        "type": "object"
+      },
+      "CourierTier": {
+        "description": "The tier assigned to a courier's eligible deliveries.",
+        "properties": {
+          "amount_per_delivery": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "assignment": {
+            "title": "Assignment",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "silver",
+              "gold",
+              "platinum"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "label",
+          "amount_per_delivery",
+          "assignment",
+          "provenance"
+        ],
+        "title": "CourierTier",
+        "type": "object"
+      },
+      "CourierTotals": {
+        "description": "Totals. The two amounts are never combined into one figure.",
+        "properties": {
+          "conventional_payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "simulated_reward": {
+            "$ref": "#/components/schemas/SimulatedRewardAmount"
+          }
+        },
+        "required": [
+          "conventional_payment",
+          "simulated_reward"
+        ],
+        "title": "CourierTotals",
+        "type": "object"
+      },
+      "DeliveryReward": {
+        "description": "One delivery: conventional payment and simulated reward side by side.",
+        "properties": {
+          "completed_at": {
+            "title": "Completed At",
+            "type": "string"
+          },
+          "conventional_payment": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "delivery_id": {
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "destination_id": {
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "simulated_reward": {
+            "$ref": "#/components/schemas/DeliverySimulatedReward"
+          }
+        },
+        "required": [
+          "delivery_id",
+          "destination_id",
+          "completed_at",
+          "conventional_payment",
+          "simulated_reward"
+        ],
+        "title": "DeliveryReward",
+        "type": "object"
+      },
+      "DeliverySimulatedReward": {
+        "description": "Simulated reward for one delivery, with its rule and tier.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eligible": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible"
+          },
+          "is_simulated": {
+            "const": true,
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "rule_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Version"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RewardSource"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "enum": [
+                  "silver",
+                  "gold",
+                  "platinum"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tier"
+          }
+        },
+        "required": [
+          "eligible",
+          "tier",
+          "amount",
+          "rule_version",
+          "provenance",
+          "is_simulated",
+          "source"
+        ],
+        "title": "DeliverySimulatedReward",
+        "type": "object"
+      },
+      "DemoResetResponse": {
+        "additionalProperties": false,
+        "description": "Body of ``POST /api/demo/reset``.",
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/StartingCounts"
+          },
+          "scenario_id": {
+            "enum": [
+              "S01",
+              "S05"
+            ],
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "reset",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "scenario_id",
+          "counts"
+        ],
+        "title": "DemoResetResponse",
+        "type": "object"
+      },
+      "DraftReviewRequest": {
+        "additionalProperties": false,
+        "description": "Body of ``POST /api/drafts/{id}/review``.",
+        "properties": {
+          "action": {
+            "enum": [
+              "accept",
+              "correct",
+              "reject"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "corrected_fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CorrectedField"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corrected Fields"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "DraftReviewRequest",
+        "type": "object"
+      },
+      "ExtractionRequest": {
+        "additionalProperties": false,
+        "description": "Body of ``POST /api/reports/{id}/extractions``.",
+        "properties": {
+          "preferred_mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "live",
+                  "fixture",
+                  "manual"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preferred Mode"
+          }
+        },
+        "title": "ExtractionRequest",
+        "type": "object"
+      },
+      "Features": {
+        "additionalProperties": false,
+        "description": "Feature flags. ``true`` means the LastMile package feature is enabled for the scenario.",
+        "properties": {
+          "assisted_extraction": {
+            "title": "Assisted Extraction",
+            "type": "boolean"
+          },
+          "collaborative_reports": {
+            "title": "Collaborative Reports",
+            "type": "boolean"
+          },
+          "cross_platform_earnings_comparison": {
+            "title": "Cross Platform Earnings Comparison",
+            "type": "boolean"
+          },
+          "reward_tiers": {
+            "title": "Reward Tiers",
+            "type": "boolean"
+          },
+          "rewards": {
+            "title": "Rewards",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rewards",
+          "reward_tiers",
+          "cross_platform_earnings_comparison",
+          "collaborative_reports",
+          "assisted_extraction"
+        ],
+        "title": "Features",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Money": {
+        "description": "A BRL amount as a two-place string.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "const": "BRL",
+            "default": "BRL",
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "title": "Money",
+        "type": "object"
+      },
+      "ReportCorrectionRequest": {
+        "additionalProperties": false,
+        "description": "Body of ``POST /api/reports/{id}/corrections``. At least one field is required.",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "entrance",
+                  "waiting",
+                  "incident",
+                  "payment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "source_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Date"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "ReportCorrectionRequest",
+        "type": "object"
+      },
+      "ReportSubmitRequest": {
+        "additionalProperties": false,
+        "description": "Body of ``POST /api/reports``.",
+        "properties": {
+          "confirm": {
+            "default": false,
+            "title": "Confirm",
+            "type": "boolean"
+          },
+          "courier_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courier Id"
+          },
+          "delivery_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "destination_id": {
+            "minLength": 1,
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "entrance",
+              "waiting",
+              "incident",
+              "payment"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Date"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destination_id",
+          "kind",
+          "text"
+        ],
+        "title": "ReportSubmitRequest",
+        "type": "object"
+      },
+      "RewardRule": {
+        "description": "The experimental rule that produced the simulated values.",
+        "properties": {
+          "eligibility": {
+            "title": "Eligibility",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "payment_authorization": {
+            "const": false,
+            "title": "Payment Authorization",
+            "type": "boolean"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule_version",
+          "label",
+          "eligibility",
+          "payment_authorization",
+          "provenance"
+        ],
+        "title": "RewardRule",
+        "type": "object"
+      },
+      "RewardSource": {
+        "description": "Traceable source record for one simulated delivery reward.",
+        "properties": {
+          "dataset": {
+            "title": "Dataset",
+            "type": "string"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset",
+          "record_id"
+        ],
+        "title": "RewardSource",
+        "type": "object"
+      },
+      "RewardTierItem": {
+        "description": "One experimental tier.",
+        "properties": {
+          "amount_per_delivery": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/TierCriteria"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "silver",
+              "gold",
+              "platinum"
+            ],
+            "title": "Tier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "label",
+          "amount_per_delivery",
+          "criteria",
+          "provenance",
+          "source"
+        ],
+        "title": "RewardTierItem",
+        "type": "object"
+      },
+      "RewardTiersResponse": {
+        "description": "Response for ``GET /api/reward-tiers``.",
+        "properties": {
+          "rule_version": {
+            "title": "Rule Version",
+            "type": "string"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/RewardTierItem"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rule_version",
+          "tiers"
+        ],
+        "title": "RewardTiersResponse",
+        "type": "object"
+      },
+      "ScenarioState": {
+        "additionalProperties": false,
+        "description": "Active scenario returned by ``GET /api/scenario`` and ``POST /api/scenario``.",
+        "properties": {
+          "available_scenarios": {
+            "items": {
+              "enum": [
+                "S01",
+                "S05"
+              ],
+              "type": "string"
+            },
+            "title": "Available Scenarios",
+            "type": "array"
+          },
+          "dataset_version": {
+            "title": "Dataset Version",
+            "type": "string"
+          },
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "operation": {
+            "title": "Operation",
+            "type": "string"
+          },
+          "provenance": {
+            "const": "synthetic",
+            "title": "Provenance",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "scenario_id": {
+            "enum": [
+              "S01",
+              "S05"
+            ],
+            "title": "Scenario Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "dataset_version",
+          "operation",
+          "purpose",
+          "features",
+          "available_scenarios",
+          "provenance"
+        ],
+        "title": "ScenarioState",
+        "type": "object"
+      },
+      "ScenarioSwitchRequest": {
+        "additionalProperties": false,
+        "description": "Body of ``POST /api/scenario``.",
+        "properties": {
+          "scenario_id": {
+            "enum": [
+              "S01",
+              "S05"
+            ],
+            "title": "Scenario Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario_id"
+        ],
+        "title": "ScenarioSwitchRequest",
+        "type": "object"
+      },
+      "SimulatedRewardAmount": {
+        "description": "Total simulated reward, always labelled as simulated.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "const": "BRL",
+            "default": "BRL",
+            "title": "Currency",
+            "type": "string"
+          },
+          "is_simulated": {
+            "const": true,
+            "title": "Is Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "amount",
+          "is_simulated"
+        ],
+        "title": "SimulatedRewardAmount",
+        "type": "object"
+      },
+      "SimulatedRewardSummary": {
+        "description": "The simulated reward total for one courier.",
+        "properties": {
+          "eligible_delivery_count": {
+            "title": "Eligible Delivery Count",
+            "type": "integer"
+          },
+          "is_simulated": {
+            "const": true,
+            "title": "Is Simulated",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "provenance": {
+            "title": "Provenance",
+            "type": "string"
+          },
+          "status": {
+            "const": "simulated",
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "total",
+          "eligible_delivery_count",
+          "status",
+          "provenance",
+          "is_simulated"
+        ],
+        "title": "SimulatedRewardSummary",
+        "type": "object"
+      },
+      "StartingCounts": {
+        "additionalProperties": false,
+        "description": "Row counts of the starting facts, identical for S01 and S05.",
+        "properties": {
+          "couriers": {
+            "title": "Couriers",
+            "type": "integer"
+          },
+          "deliveries": {
+            "title": "Deliveries",
+            "type": "integer"
+          },
+          "destinations": {
+            "title": "Destinations",
+            "type": "integer"
+          },
+          "entrances": {
+            "title": "Entrances",
+            "type": "integer"
+          },
+          "rewards": {
+            "title": "Rewards",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "couriers",
+          "sessions",
+          "deliveries",
+          "destinations",
+          "entrances",
+          "rewards"
+        ],
+        "title": "StartingCounts",
+        "type": "object"
+      },
+      "TierCriteria": {
+        "description": "Seeded tier criteria. ``performance_threshold`` is null in the dataset.",
+        "properties": {
+          "assignment": {
+            "title": "Assignment",
+            "type": "string"
+          },
+          "performance_threshold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance Threshold"
+          }
+        },
+        "required": [
+          "assignment",
+          "performance_threshold"
+        ],
+        "title": "TierCriteria",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "LastMile BR V2 API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/couriers/{courier_id}/earnings/comparison": {
+      "get": {
+        "description": "Return the cross-platform comparison, or 422 with the missing items.\n\nRaises:\n    HTTPException: 404 for an unknown courier, 422 for incomplete fixtures.",
+        "operationId": "get_earnings_comparison_api_couriers__courier_id__earnings_comparison_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courier_id",
+            "required": true,
+            "schema": {
+              "title": "Courier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_slot",
+            "required": false,
+            "schema": {
+              "default": "day",
+              "maxLength": 32,
+              "minLength": 1,
+              "title": "Time Slot",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Earnings Comparison Api Couriers  Courier Id  Earnings Comparison Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Earnings Comparison",
+        "tags": [
+          "earnings"
+        ]
+      }
+    },
+    "/api/couriers/{courier_id}/simulated-rewards": {
+      "get": {
+        "description": "Return conventional payments and simulated rewards for one courier.",
+        "operationId": "get_courier_simulated_rewards_api_couriers__courier_id__simulated_rewards_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "courier_id",
+            "required": true,
+            "schema": {
+              "title": "Courier Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourierSimulatedRewards"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Courier Simulated Rewards",
+        "tags": [
+          "rewards"
+        ]
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "description": "Rebuild the database from the research dataset and return to S01.\n\nAll runtime data (submitted reports, drafts, reviews) is discarded.",
+        "operationId": "reset_demo_api_demo_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset Demo",
+        "tags": [
+          "scenario"
+        ]
+      }
+    },
+    "/api/destinations": {
+      "get": {
+        "description": "List destinations and their entrances.",
+        "operationId": "list_destinations_api_destinations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Destinations Api Destinations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Destinations",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/destinations/{destination_id}/guidance": {
+      "get": {
+        "description": "Return confirmed, redacted guidance and open conflicts for a destination.",
+        "operationId": "destination_guidance_api_destinations__destination_id__guidance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Destination Guidance Api Destinations  Destination Id  Guidance Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Destination Guidance",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/drafts/{draft_id}": {
+      "get": {
+        "description": "Return an extraction draft (redacted unless the submitter token matches).",
+        "operationId": "get_draft_api_drafts__draft_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Submitter-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Submitter-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Draft Api Drafts  Draft Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Draft",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/drafts/{draft_id}/review": {
+      "post": {
+        "description": "Accept, correct or reject a draft. A draft can be reviewed once.",
+        "operationId": "review_draft_api_drafts__draft_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "draft_id",
+            "required": true,
+            "schema": {
+              "title": "Draft Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Review Draft Api Drafts  Draft Id  Review Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Draft",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/market-evidence": {
+      "get": {
+        "description": "Return evidence rows with source metadata; restricted sources hide the value.",
+        "operationId": "list_market_evidence_api_market_evidence_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Market Evidence Api Market Evidence Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Market Evidence",
+        "tags": [
+          "market-evidence"
+        ]
+      }
+    },
+    "/api/reports": {
+      "post": {
+        "description": "Submit a report about an entrance, waiting, incident or payment.",
+        "operationId": "submit_report_api_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Submit Report Api Reports Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Report",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/reports/pending": {
+      "get": {
+        "description": "List seeded research reports awaiting review (redacted).",
+        "operationId": "pending_reports_api_reports_pending_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Pending Reports Api Reports Pending Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Pending Reports",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/reports/{report_id}": {
+      "get": {
+        "description": "Return one report. Raw text only with the submitter token; else redacted.",
+        "operationId": "get_report_api_reports__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Submitter-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Submitter-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Report Api Reports  Report Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Report",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/reports/{report_id}/corrections": {
+      "post": {
+        "description": "Correct a report's text, kind or source date. Creates a new revision.",
+        "operationId": "correct_report_api_reports__report_id__corrections_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Submitter-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Submitter-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCorrectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Correct Report Api Reports  Report Id  Corrections Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Correct Report",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/reports/{report_id}/extractions": {
+      "post": {
+        "description": "Propose candidate fields for a report and store the draft for human review.\n\nLive mode tries the local model and falls back to a research fixture or a\nmanual draft. Fixture mode skips the model. Nothing is published here.",
+        "operationId": "extract_report_api_reports__report_id__extractions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Submitter-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Submitter-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Extract Report Api Reports  Report Id  Extractions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Extract Report",
+        "tags": [
+          "destination-knowledge"
+        ]
+      }
+    },
+    "/api/reward-tiers": {
+      "get": {
+        "description": "Return the Silver, Gold and Platinum tiers with their seeded criteria.",
+        "operationId": "get_reward_tiers_api_reward_tiers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardTiersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Reward Tiers",
+        "tags": [
+          "rewards"
+        ]
+      }
+    },
+    "/api/scenario": {
+      "get": {
+        "description": "Return the active scenario and its feature flags.",
+        "operationId": "get_scenario_api_scenario_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Scenario",
+        "tags": [
+          "scenario"
+        ]
+      },
+      "post": {
+        "description": "Activate S01 or S05. Starting facts are unchanged; only feature flags differ.",
+        "operationId": "switch_scenario_api_scenario_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioSwitchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Switch Scenario",
+        "tags": [
+          "scenario"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}

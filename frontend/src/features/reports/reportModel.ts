@@ -9,6 +9,9 @@ import type {
   ReportKind,
 } from "../../api/v2/types";
 
+/** Draft as returned by the extraction contract, which adds an optional fallback_reason for manual drafts. */
+export type ExtractionDraftView = ExtractionDraft & { fallback_reason?: string | null };
+
 export const UNKNOWN_LABEL = "desconhecido";
 export const REPORT_TEXT_MAX = 500;
 
@@ -37,6 +40,20 @@ export const MODE_BADGE: Record<ExtractionMode, { label: string; hint: string }>
   fixture: { label: "fixture", hint: "Caso de avaliação da pesquisa, retornado sem alterações." },
   manual_fallback: { label: "manual", hint: "Modelo indisponível. Preencha os campos." },
 };
+
+/** Why a draft is manual. Unknown codes fall back to a generic pt-BR message; null stays unknown. */
+export const FALLBACK_REASON_LABEL: Record<string, string> = {
+  timeout: "O modelo demorou demais para responder.",
+  connection_error: "O modelo local não está disponível.",
+  invalid_json: "O modelo devolveu uma resposta que não é JSON válido.",
+  schema_error: "O modelo devolveu uma resposta fora do formato esperado.",
+  ungrounded: "Nenhum valor proposto pelo modelo está apoiado no texto do relato.",
+};
+
+export function fallbackReasonText(reason: string | null | undefined): string {
+  if (!reason) return "O modelo não respondeu.";
+  return FALLBACK_REASON_LABEL[reason] ?? "O modelo não respondeu.";
+}
 
 export const PROVENANCE_LABEL: Record<Provenance, string> = {
   synthetic: "sintético",
@@ -121,3 +138,5 @@ export function displayValue(value: string | number | null | undefined): string 
   const text = String(value).trim();
   return text === "" ? UNKNOWN_LABEL : text;
 }
+
+

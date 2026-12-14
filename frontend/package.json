@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint:contracts": "node scripts/lint-contracts.mjs",
+    "lint:contracts": "node scripts/gen-api.mjs --check",
     "gen:api": "node scripts/gen-api.mjs"
   },
   "dependencies": {

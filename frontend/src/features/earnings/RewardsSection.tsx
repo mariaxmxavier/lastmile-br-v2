@@ -61,6 +61,12 @@ export function RewardsSection({ section, onRetry }: { section: Section<Simulate
           <span className={styles.meta}>{formatMoney(detail.tier.amount_per_delivery)} por entrega (simulado)</span>
         </div>
         <p className={styles.meta}>{detail.tier.assignment}</p>
+        {detail.tier.position ? (
+          <p className={styles.meta} data-testid="tier-position">
+            Posição: entregador nº {detail.tier.position.courier_index} · posição {detail.tier.position.cycle_position} de{" "}
+            {detail.tier.position.cycle_length} no ciclo (Prata → Ouro → Platina)
+          </p>
+        ) : null}
 
         <ul className={styles.rows} aria-label="Entregas">
           {rows.map((row) => (
@@ -117,10 +123,19 @@ export function TiersSection({
                 {view.current ? <span className={styles.pill}>Nível atual</span> : null}
               </div>
               <p className={styles.meta}>Critério: {view.assignment}</p>
+              {view.sourceQuote ? (
+                <blockquote className={styles.meta} data-testid="tier-source-quote">
+                  “{view.sourceQuote}” <code>{view.sourcePath}</code>
+                </blockquote>
+              ) : null}
               <p className={styles.meta}>{view.threshold}</p>
             </li>
           ))}
         </ul>
+        <p className={styles.disclaimer} data-testid="thresholds-out-of-scope">
+          Critério semeado (S05): a atribuição é cíclica por índice do entregador. Limites reais de progressão de
+          nível estão fora do escopo; o dataset não os define.
+        </p>
         <p className={styles.disclaimer}>
           Níveis {Object.values(TIER_LABEL).join(", ")}. Valores simulados, sem pagamento real.
         </p>

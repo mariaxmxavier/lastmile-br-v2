@@ -10,7 +10,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Literal, NoReturn
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 
 from app import db
@@ -39,7 +39,7 @@ class ExtractionRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    preferred_mode: Literal["live", "fixture"] = "live"
+    preferred_mode: Literal["live", "fixture", "manual"] | None = None
 
 
 def _raise(exc: service.KnowledgeError) -> NoReturn:
@@ -87,14 +87,24 @@ def submit_report(
         _raise(exc)
 
 
+@router.get("/reports/pending", dependencies=_REPORTS)
+def pending_reports(
+    destination_id: str | None = None,
+    connection: sqlite3.Connection = Depends(db.get_connection),
+) -> dict:
+    """List seeded research reports awaiting review (redacted)."""
+    return service.pending_reports(connection, destination_id)
+
+
 @router.get("/reports/{report_id}", dependencies=_REPORTS)
 def get_report(
     report_id: str,
     connection: sqlite3.Connection = Depends(db.get_connection),
+    token: str | None = Header(default=None, alias="X-Submitter-Token"),
 ) -> dict:
-    """Return one report with its revisions and draft ids (raw text)."""
+    """Return one report. Raw text only with the submitter token; else redacted."""
     try:
-        return service.get_report(connection, report_id)
+        return service.get_report(connection, report_id, token)
     except service.KnowledgeError as exc:
         _raise(exc)
 
@@ -104,6 +114,7 @@ def correct_report(
     report_id: str,
     body: ReportCorrectionRequest,
     connection: sqlite3.Connection = Depends(db.get_connection),
+    token: str | None = Header(default=None, alias="X-Submitter-Token"),
 ) -> dict:
     """Correct a report's text, kind or source date. Creates a new revision."""
     try:
@@ -113,6 +124,7 @@ def correct_report(
             text=body.text,
             kind=body.kind,
             source_date=body.source_date,
+            token=token,
         )
     except service.KnowledgeError as exc:
         _raise(exc)
@@ -128,6 +140,7 @@ def extract_report(
     body: ExtractionRequest,
     request: Request,
     connection: sqlite3.Connection = Depends(db.get_connection),
+    token: str | None = Header(default=None, alias="X-Submitter-Token"),
 ) -> dict:
     """Propose candidate fields for a report and store the draft for human review.
 
@@ -152,7 +165,7 @@ def extract_report(
     except (EmptyReportError, InvalidModeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     try:
-        return service.store_draft(
+        stored = service.store_draft(
             connection,
             report_id=report_id,
             mode=draft["mode"],
@@ -161,6 +174,7 @@ def extract_report(
             unknowns=draft["unknowns"],
             evidence=draft["evidence"],
         )
+        return service.draft_view(connection, stored, token)
     except service.KnowledgeError as exc:
         _raise(exc)
 
@@ -169,10 +183,13 @@ def extract_report(
 def get_draft(
     draft_id: str,
     connection: sqlite3.Connection = Depends(db.get_connection),
+    token: str | None = Header(default=None, alias="X-Submitter-Token"),
 ) -> dict:
-    """Return an extraction draft with its review state."""
+    """Return an extraction draft (redacted unless the submitter token matches)."""
     try:
-        return service.get_draft(connection, draft_id)
+        return service.draft_view(
+            connection, service.get_draft(connection, draft_id), token
+        )
     except service.KnowledgeError as exc:
         _raise(exc)
 

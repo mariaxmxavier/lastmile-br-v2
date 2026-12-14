@@ -1,5 +1,9 @@
 """Extraction workflow: live model, then fixture, then manual fallback.
 
+Every fallback from a live attempt records ``fallback_reason`` in the draft and
+is logged at WARNING level. ``preferred_mode="manual"`` skips model and fixtures.
+When ``preferred_mode`` is ``None`` the ``LASTMILE_EXTRACTION_MODE`` env decides.
+
 Order for ``preferred_mode="live"``: the local model; if it is unreachable or
 its output is invalid, a matching research fixture; otherwise a manual draft
 with every field unknown. ``preferred_mode="fixture"`` skips the model.
@@ -10,9 +14,10 @@ The service is framework-free. The caller supplies ``draft_id`` and
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
-from .config import DEFAULT_CONFIG, ExtractionConfig
+from .config import DEFAULT_CONFIG, ExtractionConfig, default_extraction_mode
 from .drafts import build_draft, build_fixture_draft
 from .errors import (
     EmptyReportError,
@@ -24,7 +29,8 @@ from .fixtures import FixtureStore
 from .ollama import OllamaAdapter
 from .validation import ground_answers, parse_model_output
 
-PREFERRED_MODES = ("live", "fixture")
+PREFERRED_MODES = ("live", "fixture", "manual")
+logger = logging.getLogger(__name__)
 
 
 class ExtractionService:
@@ -57,7 +63,7 @@ class ExtractionService:
         text: str,
         source_date: str | None,
         created_at: str,
-        preferred_mode: str = "live",
+        preferred_mode: str | None = None,
     ) -> dict[str, Any]:
         """Build a draft for one report.
 
@@ -67,7 +73,8 @@ class ExtractionService:
             text: Report text. Treated as data; offsets refer to this exact string.
             source_date: Report source date, or ``None``.
             created_at: UTC timestamp assigned by the caller.
-            preferred_mode: ``live`` (default) or ``fixture``.
+            preferred_mode: ``live``, ``fixture`` or ``manual``; ``None`` reads
+                ``LASTMILE_EXTRACTION_MODE`` (default ``live``).
 
         Returns:
             A JSON-compatible draft. ``mode`` is ``live``, ``fixture`` or
@@ -77,6 +84,8 @@ class ExtractionService:
             EmptyReportError: If ``text`` is blank.
             InvalidModeError: If ``preferred_mode`` is not supported.
         """
+        if preferred_mode is None:
+            preferred_mode = default_extraction_mode()
         if not text.strip():
             raise EmptyReportError("O relato está vazio.")
         if preferred_mode not in PREFERRED_MODES:
@@ -85,9 +94,21 @@ class ExtractionService:
         if preferred_mode == "live":
             try:
                 answers = parse_model_output(self._adapter.generate(text))
-            except (ModelUnavailableError, InvalidModelOutputError):
+            except (ModelUnavailableError, InvalidModelOutputError) as error:
+                logger.warning(
+                    "Extração live falhou (%s): %s", error.reason, error, exc_info=False
+                )
                 return self._fallback(
-                    draft_id, report_id, text, source_date, created_at
+                    draft_id, report_id, text, source_date, created_at, error.reason
+                )
+            grounding = ground_answers(answers, text)
+            proposed = any(a.value is not None for a in answers.values())
+            if proposed and not grounding.grounded:
+                logger.warning(
+                    "Extração live sem nenhum valor ancorado no relato %s", report_id
+                )
+                return self._fallback(
+                    draft_id, report_id, text, source_date, created_at, "ungrounded"
                 )
             return build_draft(
                 draft_id=draft_id,
@@ -96,10 +117,13 @@ class ExtractionService:
                 mode="live",
                 created_at=created_at,
                 config=self._config,
-                grounding=ground_answers(answers, text),
+                grounding=grounding,
             )
-        return self._fallback(draft_id, report_id, text, source_date, created_at)
-
+        if preferred_mode == "manual":
+            return self._fallback(
+                draft_id, report_id, text, source_date, created_at, None, fixtures=False
+            )
+        return self._fallback(draft_id, report_id, text, source_date, created_at, None)
     def _fallback(
         self,
         draft_id: str,
@@ -107,8 +131,11 @@ class ExtractionService:
         text: str,
         source_date: str | None,
         created_at: str,
+        reason: str | None,
+        *,
+        fixtures: bool = True,
     ) -> dict[str, Any]:
-        case = self._fixtures.find(text)
+        case = self._fixtures.find(text) if fixtures else None
         if case is not None:
             return build_fixture_draft(
                 draft_id=draft_id,
@@ -116,6 +143,7 @@ class ExtractionService:
                 source_date=source_date,
                 created_at=created_at,
                 case=case,
+                fallback_reason=reason,
             )
         return build_draft(
             draft_id=draft_id,
@@ -125,4 +153,6 @@ class ExtractionService:
             created_at=created_at,
             config=None,
             grounding=None,
+            fallback_reason=reason,
         )
+

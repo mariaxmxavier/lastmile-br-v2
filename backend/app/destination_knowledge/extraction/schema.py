@@ -28,3 +28,29 @@ FIELD_SPECS: tuple[FieldSpec, ...] = (
     FieldSpec("incident", "string", "o incidente"),
     FieldSpec("payment_note", "string", "a observação sobre pagamento"),
 )
+
+
+def output_json_schema() -> dict[str, object]:
+    """JSON schema sent to Ollama ``format`` so output matches ``FIELD_SPECS``.
+
+    Returns:
+        A JSON schema: four required fields, each ``{value, evidence}``.
+    """
+    entries: dict[str, object] = {}
+    for spec in FIELD_SPECS:
+        entries[spec.name] = {
+            "type": "object",
+            "properties": {
+                "value": {"type": [spec.value_type, "null"]},
+                "evidence": {"type": ["string", "null"]},
+            },
+            "required": ["value", "evidence"],
+            "additionalProperties": False,
+        }
+    return {
+        "type": "object",
+        "properties": entries,
+        "required": [spec.name for spec in FIELD_SPECS],
+        "additionalProperties": False,
+    }
+

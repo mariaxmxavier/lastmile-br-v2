@@ -12,6 +12,7 @@ import {
 import type { DestinationGuidance, DestinationSummary, ExtractionDraft, Report, ScenarioState } from "../../api/v2/types";
 import { ExtractionReview } from "../reports/ExtractionReview";
 import { ReportForm } from "../reports/ReportForm";
+import { listPendingReports } from "../reports/pendingApi";
 import {
   REPORT_KIND_OPTIONS,
   REPORT_TEXT_MAX,
@@ -50,6 +51,8 @@ export function RouteAssistantScreen({ initialDestinationId = null }: RouteAssis
   const [submitted, setSubmitted] = useState<Report | null>(null);
   const [extraction, setExtraction] = useState<ExtractionState>({ state: "idle" });
   const [notice, setNotice] = useState<string | null>(null);
+  const [pendingReports, setPendingReports] = useState<Report[]>([]);
+  const [pendingError, setPendingError] = useState<string | null>(null);
 
   const enabled = scenario?.features.collaborative_reports === true;
   const assisted = scenario?.features.assisted_extraction === true;
@@ -91,7 +94,6 @@ export function RouteAssistantScreen({ initialDestinationId = null }: RouteAssis
   useEffect(() => {
     if (!enabled || !selectedId) return;
     let cancelled = false;
-    setGuidance(null);
     getDestinationGuidance(selectedId)
       .then((result) => {
         if (!cancelled) setGuidance(result);
@@ -104,8 +106,29 @@ export function RouteAssistantScreen({ initialDestinationId = null }: RouteAssis
     };
   }, [enabled, selectedId, refreshKey]);
 
+  // Pending queue: reloads on destination change and after every review or save, without a page reload.
+  useEffect(() => {
+    if (!enabled || !selectedId) return;
+    let cancelled = false;
+    listPendingReports(selectedId)
+      .then((list) => {
+        if (!cancelled) {
+          setPendingReports(list);
+          setPendingError(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPendingError("Não foi possível carregar os relatos pendentes.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, selectedId, refreshKey]);
+
   function chooseDestination(destinationId: string) {
     setSelectedId(destinationId);
+    setGuidance(null);
+    setPendingReports([]);
     setSubmitted(null);
     setExtraction({ state: "idle" });
     setNotice(null);
@@ -119,10 +142,16 @@ export function RouteAssistantScreen({ initialDestinationId = null }: RouteAssis
     setRefreshKey((key) => key + 1);
   }
 
+  function reviewPending(report: Report) {
+    setSubmitted(report);
+    setExtraction({ state: "idle" });
+    setNotice(null);
+  }
+
   async function extract(report: Report) {
     setExtraction({ state: "loading" });
     try {
-      const draft = await createExtraction(report.report_id, "live");
+      const draft = await createExtraction(report.report_id);
       setExtraction({ state: "ready", draft });
     } catch {
       setExtraction({
@@ -187,6 +216,34 @@ export function RouteAssistantScreen({ initialDestinationId = null }: RouteAssis
         </section>
       ) : null}
 
+      <section className={styles.panel} aria-labelledby="pending-title">
+        <h2 id="pending-title" className={styles.sectionTitle}>
+          Relatos pendentes
+        </h2>
+        {pendingError ? (
+          <p className={styles.notice} role="alert">
+            {pendingError}
+          </p>
+        ) : null}
+        {pendingReports.length === 0 && !pendingError ? (
+          <p className={styles.hint}>Nenhum relato pendente neste destino.</p>
+        ) : (
+          <ul className={styles.pendingList}>
+            {pendingReports.map((report) => (
+              <li key={report.report_id} className={styles.pendingItem} data-report-id={report.report_id}>
+                <p className={styles.meta}>
+                  {kindLabel(report.kind)} · {formatSourceDate(report.source_date)} · {report.report_id}
+                </p>
+                <p>{report.text}</p>
+                <button type="button" className={styles.outline} onClick={() => reviewPending(report)}>
+                  Revisar relato
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {notice ? (
         <p className={styles.notice} role="status">
           {notice}
@@ -216,7 +273,10 @@ export function RouteAssistantScreen({ initialDestinationId = null }: RouteAssis
             <ExtractionReview
               key={extraction.draft.draft_id}
               draft={extraction.draft}
-              onReviewed={() => setRefreshKey((key) => key + 1)}
+              onReviewed={(result) => {
+                setRefreshKey((key) => key + 1);
+                setNotice(result.published ? "Orientação atualizada com o relato revisado." : "Relato continua pendente.");
+              }}
             />
           ) : null}
           {extraction.state === "unavailable" ? (
@@ -315,3 +375,4 @@ function ManualCompletion({
     </form>
   );
 }
+
