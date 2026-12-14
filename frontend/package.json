@@ -1,0 +1,36 @@
+{
+  "name": "lastmile-br-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint:contracts": "node scripts/lint-contracts.mjs",
+    "gen:api": "node scripts/gen-api.mjs"
+  },
+  "dependencies": {
+    "@remotion/player": "4.0.549",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@redocly/cli": "2.89.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "ajv": "8.20.0",
+    "jsdom": "31.1.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}

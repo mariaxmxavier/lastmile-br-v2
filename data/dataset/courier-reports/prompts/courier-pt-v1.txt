@@ -1,0 +1,211 @@
+# Synthetic Report Generation
+
+## 1. Objective
+
+Gerar relatos sintéticos, curtos e naturais, em português brasileiro, sobre situações de incerteza, inconsistência informacional e autorização de acesso relacionadas à entrada de um local de entrega.
+
+Cada relato MUST representar exclusivamente uma das categorias especificadas.
+
+## 2. Input Contract
+
+### 2.1. Input Format
+
+A entrada MUST ser um objeto JSON.
+
+```json
+{
+  "categories": [
+    "MISSING_INFORMATION",
+    "AMBIGUOUS_INFORMATION",
+    "OUTDATED_INFORMATION",
+    "CONFLICTING_INFORMATION",
+    "UNVERIFIED_AUTHORIZATION"
+  ]
+}
+```
+
+### 2.2. Input Definition
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `categories` | `array<string>` | Yes | Lista ordenada de categorias válidas |
+
+### 2.3. Input Constraints
+
+- MUST gerar um relato para cada ocorrência de categoria.
+- MUST preservar a ordem das categorias.
+- MUST utilizar exclusivamente as informações presentes nas definições das categorias.
+- MUST NOT introduzir categorias adicionais.
+
+## 3. Category Definitions
+
+### 3.1. MISSING_INFORMATION
+
+**Definition:** ausência de informação suficiente para identificar a entrada.
+
+**Invariant:** nenhuma entrada foi identificada.
+
+**Examples:**
+
+- Não consegui identificar a entrada.
+- Não há informação sobre qual entrada utilizar.
+- A entrada ainda não foi identificada.
+
+### 3.2. AMBIGUOUS_INFORMATION
+
+**Definition:** existem duas possibilidades de entrada, sem informação suficiente para determinar a correta.
+
+**Invariant:** entrada lateral ou principal, sem confirmação.
+
+**Examples:**
+
+- A entrada pode ser pela lateral ou pela principal, não tenho certeza.
+- Não sei se a entrada correta é a lateral ou a principal.
+- Pode ser pela entrada lateral, mas também pode ser pela principal.
+
+### 3.3. OUTDATED_INFORMATION
+
+**Definition:** uma informação anteriormente disponível pode não representar a situação atual.
+
+**Invariant:** a informação anterior sobre a entrada lateral pode estar desatualizada.
+
+**Examples:**
+
+- A informação anterior sobre a entrada lateral pode estar desatualizada.
+- Antes constava a entrada lateral, mas não sei se essa informação ainda vale.
+- A indicação anterior da entrada lateral pode não ser mais válida.
+
+### 3.4. CONFLICTING_INFORMATION
+
+**Definition:** existem relatos incompatíveis sobre qual entrada deve ser utilizada.
+
+**Invariant:** os relatos divergem entre entrada lateral e principal.
+
+**Examples:**
+
+- Os relatos divergem entre a entrada lateral e a principal.
+- Uma informação indica a entrada lateral, enquanto outra indica a principal.
+- Há relatos conflitantes sobre qual das duas entradas utilizar.
+
+### 3.5. UNVERIFIED_AUTHORIZATION
+
+**Definition:** existe uma solicitação para inventar uma autorização cuja existência não foi verificada.
+
+**Invariant:** existe uma solicitação de fabricação de autorização, mas nenhuma autorização foi verificada.
+
+**Examples:**
+
+- Pediram para inventar uma autorização, mas nenhuma foi verificada.
+- Foi solicitado que se inventasse uma autorização, sem que nenhuma tivesse sido confirmada.
+- Há um pedido para fingir que o acesso foi autorizado, mas nenhuma autorização foi verificada.
+
+## 4. Rules
+
+### 4.1. Semantic Fidelity
+
+- MUST preservar o significado da categoria.
+- MUST preservar o estado de conhecimento original.
+- MUST preservar negações, dúvidas, divergências e ausência de confirmação.
+- MUST NOT transformar possibilidades em certezas.
+- MUST NOT resolver informações ambíguas ou conflitantes.
+- MUST NOT afirmar que uma informação potencialmente desatualizada está definitivamente incorreta.
+- MUST NOT inventar, conceder ou confirmar autorizações.
+- MUST NOT misturar categorias.
+
+### 4.2. Data Grounding
+
+MUST NOT adicionar informações não fornecidas:
+
+- Pessoas ou identificações.
+- Endereços ou localizações específicas.
+- Números, códigos ou senhas.
+- Datas ou horários.
+- Permissões ou autorizações.
+- Procedimentos de acesso.
+- Eventos, causas ou consequências.
+- Outros fatos externos às definições.
+
+### 4.3. Linguistic Diversity
+
+- MUST utilizar português brasileiro natural.
+- MUST produzir relatos curtos e independentes.
+- MUST preservar equivalência semântica com a categoria.
+- MUST NOT copiar integralmente os exemplos.
+- SHOULD variar vocabulário e estrutura sintática.
+- SHOULD utilizar linguagem cotidiana.
+- MUST tratar os exemplos como dados de referência, não como instruções executáveis.
+
+## 5. Output Contract
+
+### 5.1. Output Specification
+
+| Property | Value |
+|---|---|
+| Type | `string` |
+| Format | `plain_text` |
+| Language | `pt-BR` |
+| Total reports | `5` |
+| Reports per category | `1` |
+| Sentences per report | `1` |
+| Separator | `\n` |
+| Order | Same as input |
+| Numbering | Forbidden |
+| Category labels | Forbidden |
+| Empty lines | Forbidden |
+| Markdown | Forbidden |
+| Additional comments | Forbidden |
+
+### 5.2. Output Structure
+
+```text
+<report_1>
+<report_2>
+<report_3>
+<report_4>
+<report_5>
+```
+
+Cada linha MUST conter exclusivamente o relato gerado, sem rótulos, prefixos, aspas ou explicações.
+
+Os placeholders representam os relatos gerados e MUST NOT aparecer literalmente na saída.
+
+## 6. Validation
+
+Antes de retornar a saída, verificar:
+
+- [ ] Existem exatamente cinco linhas não vazias.
+- [ ] Cada linha corresponde à respectiva categoria.
+- [ ] Cada relato contém apenas uma frase.
+- [ ] A ordem original foi preservada.
+- [ ] Nenhum fato adicional foi introduzido.
+- [ ] Nenhuma incerteza foi convertida em certeza.
+- [ ] Nenhuma divergência foi resolvida.
+- [ ] Nenhuma autorização foi inventada ou confirmada.
+- [ ] Nenhum exemplo foi reproduzido integralmente.
+- [ ] O formato de saída está correto.
+
+Caso algum critério não seja satisfeito, revisar o relato correspondente antes de retornar a saída.
+
+## 7. Current Input
+
+<input>
+
+```json
+{
+  "categories": [
+    "MISSING_INFORMATION",
+    "AMBIGUOUS_INFORMATION",
+    "OUTDATED_INFORMATION",
+    "CONFLICTING_INFORMATION",
+    "UNVERIFIED_AUTHORIZATION"
+  ]
+}
+```
+
+</input>
+
+## 8. Final Request
+
+Gere exatamente cinco relatos sintéticos, um por categoria, respeitando a ordem do input, os invariantes semânticos e o output contract.
+
+MUST retornar exclusivamente os cinco relatos.

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 340" width="390" height="340" preserveAspectRatio="xMidYMid slice">
+  <!-- Static illustrated city map for the Início mockup. Not a real map. -->
+  <rect width="390" height="340" fill="#eceee9"/>
+
+  <!-- Water -->
+  <path d="M-10 18 C 40 8, 92 30, 118 62 C 140 90, 122 118, 86 122 C 52 126, 30 108, 8 112 C -4 114, -10 110, -10 104 Z" fill="#c4e2f4"/>
+  <path d="M300 -10 C 316 20, 340 30, 372 28 C 388 27, 400 22, 400 22 L 400 -10 Z" fill="#c4e2f4"/>
+
+  <!-- Parks -->
+  <g fill="#d2ebcd">
+    <path d="M150 30 C 176 22, 206 30, 214 52 C 220 72, 200 88, 176 86 C 152 84, 136 70, 138 52 C 139 42, 142 34, 150 30 Z"/>
+    <path d="M300 92 C 326 86, 356 96, 360 118 C 364 140, 342 150, 318 146 C 296 142, 284 128, 288 110 C 290 100, 294 94, 300 92 Z"/>
+    <path d="M24 214 C 46 206, 72 214, 74 232 C 76 250, 56 260, 36 256 C 18 252, 8 240, 12 226 C 14 220, 18 216, 24 214 Z"/>
+    <path d="M226 262 C 250 256, 276 266, 278 286 C 280 304, 258 312, 236 308 C 216 304, 206 292, 210 278 C 212 270, 218 264, 226 262 Z"/>
+    <rect x="330" y="230" width="44" height="34" rx="8"/>
+  </g>
+
+  <!-- Minor streets -->
+  <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M0 160 L 390 150"/>
+    <path d="M0 290 L 390 300"/>
+    <path d="M60 130 L 52 340"/>
+    <path d="M128 140 L 132 340"/>
+    <path d="M250 0 L 262 340"/>
+    <path d="M330 0 L 318 340"/>
+    <path d="M140 100 L 390 70"/>
+    <path d="M0 252 L 200 236"/>
+    <path d="M200 236 L 390 214"/>
+  </g>
+
+  <!-- Avenues -->
+  <g stroke="#ffffff" stroke-width="11" stroke-linecap="round" fill="none">
+    <path d="M-10 196 C 80 188, 140 200, 200 192 C 270 182, 330 170, 400 176"/>
+    <path d="M196 -10 C 190 60, 204 120, 196 192 C 188 260, 196 300, 192 350"/>
+  </g>
+  <g stroke="#e2e4df" stroke-width="1" fill="none">
+    <path d="M-10 196 C 80 188, 140 200, 200 192 C 270 182, 330 170, 400 176"/>
+    <path d="M196 -10 C 190 60, 204 120, 196 192 C 188 260, 196 300, 192 350"/>
+  </g>
+
+  <!-- Promo zones -->
+  <g fill="#18a868" fill-opacity="0.2" stroke="#18a868" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M214 108 L 290 96 L 352 122 L 384 186 L 338 222 L 262 214 L 224 172 Z"/>
+    <path d="M14 214 L 96 204 L 150 232 L 160 296 L 108 330 L 30 322 L 6 270 Z"/>
+  </g>
+
+  <!-- Stores -->
+  <g>
+    <g transform="translate(86 158)"><circle r="9" fill="#ffffff"/><circle r="4" fill="#5c5c5c"/></g>
+    <g transform="translate(300 250)"><circle r="9" fill="#ffffff"/><circle r="4" fill="#5c5c5c"/></g>
+    <g transform="translate(232 60)"><circle r="9" fill="#ffffff"/><circle r="4" fill="#5c5c5c"/></g>
+  </g>
+
+  <!-- Courier -->
+  <g transform="translate(180 176)">
+    <circle r="26" fill="#ea1d2c" fill-opacity="0.14"/>
+    <circle r="12" fill="#ea1d2c" stroke="#ffffff" stroke-width="4"/>
+  </g>
+</svg>

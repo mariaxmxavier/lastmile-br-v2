@@ -1,0 +1,95 @@
+/*
+ * Bottom nav: icon over label, 56px tall (above the 48px target floor) plus a 1px
+ * top border. AssistantChat.module.css mirrors this total as --nav-height: keep in sync.
+ */
+.nav {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface-0);
+  border-top: 1px solid var(--line-200);
+  margin-top: auto;
+}
+
+.list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  flex: 1;
+  min-width: 0;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-1) 2px;
+  color: var(--ink-600);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.label {
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shape {
+  fill: transparent;
+  transition: fill var(--motion-fast) var(--ease-out);
+}
+
+.line {
+  fill: none;
+}
+
+.detail {
+  fill: currentColor;
+  stroke: none;
+  transition: fill var(--motion-fast) var(--ease-out);
+}
+
+.link[data-active="true"] {
+  color: var(--red-600-text);
+}
+
+.link[data-active="true"] .icon {
+  color: var(--red-500);
+}
+
+.link[data-active="true"] .shape {
+  fill: currentColor;
+}
+
+.link[data-active="true"] .detail {
+  fill: var(--surface-0);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--red-500);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link,
+  .shape,
+  .detail {
+    transition: none;
+  }
+}

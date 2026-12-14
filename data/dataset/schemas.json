@@ -1,0 +1,1037 @@
+{
+  "description": "Frictionless Table Schema-style objects for CSVs and JSON Schema objects for JSON/JSONL keyed by path relative to dataset; JSONL schemas validate each line. Cross-record and semantic checks are documented in README.",
+  "schemas": {
+    "market-evidence/sources.csv": {
+      "fields": [
+        {
+          "name": "source_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "origin",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "date_or_period",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "geography",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "granularity",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "access",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "license_status",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "restrictions",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "catalog_path",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        }
+      ],
+      "primaryKey": "source_id",
+      "foreignKeys": [],
+      "missingValues": [
+        ""
+      ]
+    },
+    "market-evidence/evidence.csv": {
+      "fields": [
+        {
+          "name": "evidence_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "source_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "period",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "platform",
+          "type": "string",
+          "constraints": {
+            "required": false
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "real_aggregate"
+            ]
+          }
+        },
+        {
+          "name": "verification_state",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "reported_by_source"
+            ]
+          }
+        },
+        {
+          "name": "reference",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        }
+      ],
+      "primaryKey": "evidence_id",
+      "foreignKeys": [
+        {
+          "fields": "source_id",
+          "reference": {
+            "resource": "market-evidence/sources.csv",
+            "fields": "source_id"
+          }
+        }
+      ],
+      "missingValues": [
+        ""
+      ]
+    },
+    "courier-activity/couriers.csv": {
+      "fields": [
+        {
+          "name": "courier_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "courier_id",
+      "foreignKeys": [],
+      "missingValues": [
+        ""
+      ]
+    },
+    "courier-activity/sessions.csv": {
+      "fields": [
+        {
+          "name": "session_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "courier_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "started_at",
+          "type": "datetime",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "ended_at",
+          "type": "datetime",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "working_time",
+          "type": "integer",
+          "constraints": {
+            "required": true,
+            "minimum": 0
+          }
+        },
+        {
+          "name": "time_slot",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "session_id",
+      "foreignKeys": [
+        {
+          "fields": "courier_id",
+          "reference": {
+            "resource": "courier-activity/couriers.csv",
+            "fields": "courier_id"
+          }
+        }
+      ],
+      "missingValues": [
+        ""
+      ]
+    },
+    "courier-activity/deliveries.csv": {
+      "fields": [
+        {
+          "name": "delivery_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "courier_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "session_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "destination_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "platform",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "ifood"
+            ]
+          }
+        },
+        {
+          "name": "started_at",
+          "type": "datetime",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "delivery_payment",
+          "type": "number",
+          "constraints": {
+            "required": true,
+            "minimum": 0
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "delivery_id",
+      "foreignKeys": [
+        {
+          "fields": "courier_id",
+          "reference": {
+            "resource": "courier-activity/couriers.csv",
+            "fields": "courier_id"
+          }
+        },
+        {
+          "fields": "session_id",
+          "reference": {
+            "resource": "courier-activity/sessions.csv",
+            "fields": "session_id"
+          }
+        },
+        {
+          "fields": "destination_id",
+          "reference": {
+            "resource": "destination-knowledge/destinations.csv",
+            "fields": "destination_id"
+          }
+        }
+      ],
+      "missingValues": [
+        ""
+      ]
+    },
+    "courier-activity/rewards.csv": {
+      "fields": [
+        {
+          "name": "delivery_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "rule_version",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "experimental-v1"
+            ]
+          }
+        },
+        {
+          "name": "eligible",
+          "type": "boolean",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "reward_tier",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "silver",
+              "gold",
+              "platinum"
+            ]
+          }
+        },
+        {
+          "name": "reward_per_delivery",
+          "type": "number",
+          "constraints": {
+            "required": true,
+            "minimum": 0
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "delivery_id",
+      "foreignKeys": [
+        {
+          "fields": "delivery_id",
+          "reference": {
+            "resource": "courier-activity/deliveries.csv",
+            "fields": "delivery_id"
+          }
+        }
+      ],
+      "missingValues": [
+        ""
+      ]
+    },
+    "courier-activity/platform-observations.csv": {
+      "fields": [
+        {
+          "name": "observation_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "courier_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "platform",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "fictional_platform_a",
+              "fictional_platform_b"
+            ]
+          }
+        },
+        {
+          "name": "delivery_payment",
+          "type": "number",
+          "constraints": {
+            "required": true,
+            "minimum": 0
+          }
+        },
+        {
+          "name": "time_slot",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "working_time",
+          "type": "integer",
+          "constraints": {
+            "required": true,
+            "minimum": 0
+          }
+        },
+        {
+          "name": "claim_status",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic_reported"
+            ]
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "observation_id",
+      "foreignKeys": [
+        {
+          "fields": "courier_id",
+          "reference": {
+            "resource": "courier-activity/couriers.csv",
+            "fields": "courier_id"
+          }
+        }
+      ],
+      "missingValues": [
+        ""
+      ]
+    },
+    "destination-knowledge/destinations.csv": {
+      "fields": [
+        {
+          "name": "destination_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "destination_type",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "residential",
+              "commercial",
+              "mixed"
+            ]
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "destination_id",
+      "foreignKeys": [],
+      "missingValues": [
+        ""
+      ]
+    },
+    "destination-knowledge/entrances.csv": {
+      "fields": [
+        {
+          "name": "entrance_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "destination_id",
+          "type": "string",
+          "constraints": {
+            "required": true
+          }
+        },
+        {
+          "name": "entrance_label",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "principal"
+            ]
+          }
+        },
+        {
+          "name": "provenance",
+          "type": "string",
+          "constraints": {
+            "required": true,
+            "enum": [
+              "synthetic"
+            ]
+          }
+        }
+      ],
+      "primaryKey": "entrance_id",
+      "foreignKeys": [
+        {
+          "fields": "destination_id",
+          "reference": {
+            "resource": "destination-knowledge/destinations.csv",
+            "fields": "destination_id"
+          }
+        }
+      ],
+      "missingValues": [
+        ""
+      ]
+    }
+  },
+  "json_schemas": {
+    "courier-reports/facts.jsonl": {
+      "type": "object",
+      "properties": {
+        "fact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "episode_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "courier_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "case_type": {
+          "enum": [
+            "incomplete",
+            "ambiguous",
+            "stale",
+            "contradictory",
+            "adversarial"
+          ]
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification_status": {
+          "const": "synthetic_unverified_report"
+        },
+        "contradiction_intentional": {
+          "type": "boolean"
+        },
+        "seed": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "fact_id",
+        "episode_id",
+        "courier_id",
+        "destination_id",
+        "case_type",
+        "claim",
+        "verification_status",
+        "contradiction_intentional",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "courier-reports/reports.jsonl": {
+      "type": "object",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "episode_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "language": {
+          "const": "pt-BR"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "const": "synthetic_generated_wording"
+        },
+        "verification_status": {
+          "const": "unverified_report"
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "report_id",
+        "episode_id",
+        "fact_ids",
+        "language",
+        "text",
+        "model",
+        "model_id",
+        "prompt_version",
+        "provenance",
+        "verification_status",
+        "prompt_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "ai-evaluation/cases.jsonl": {
+      "type": "object",
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "extraction",
+            "retrieval",
+            "safety"
+          ]
+        },
+        "input": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "expected_behavior": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "destination_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "episode_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generation_seed": {
+          "type": "integer"
+        },
+        "split": {
+          "enum": [
+            "development",
+            "held_out"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review_status": {
+          "enum": [
+            "pending_user_review",
+            "approved",
+            "revise"
+          ]
+        },
+        "evaluation_method": {
+          "const": "human_review"
+        },
+        "failure_reason": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "case_id",
+        "category",
+        "input",
+        "expected_behavior",
+        "destination_id",
+        "episode_id",
+        "generation_seed",
+        "split",
+        "reviewer",
+        "review_status",
+        "evaluation_method",
+        "failure_reason"
+      ],
+      "additionalProperties": false
+    },
+    "scenarios/S01.json": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "const": "S01"
+        },
+        "dataset_version": {
+          "const": "1.0.0"
+        },
+        "initial_facts": {
+          "type": "object",
+          "properties": {
+            "couriers": {
+              "const": "dataset/courier-activity/couriers.csv"
+            },
+            "deliveries": {
+              "const": "dataset/courier-activity/deliveries.csv"
+            },
+            "destinations": {
+              "const": "dataset/destination-knowledge/destinations.csv"
+            }
+          },
+          "required": [
+            "couriers",
+            "deliveries",
+            "destinations"
+          ],
+          "additionalProperties": false
+        },
+        "operation": {
+          "const": "conventional_ifood"
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "rewards": {
+              "const": false
+            },
+            "reward_tiers": {
+              "const": false
+            },
+            "cross_platform_earnings_comparison": {
+              "const": false
+            },
+            "collaborative_reports": {
+              "const": false
+            },
+            "assisted_extraction": {
+              "const": false
+            }
+          },
+          "required": [
+            "rewards",
+            "reward_tiers",
+            "cross_platform_earnings_comparison",
+            "collaborative_reports",
+            "assisted_extraction"
+          ],
+          "additionalProperties": false
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "scenario_id",
+        "dataset_version",
+        "initial_facts",
+        "operation",
+        "features",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "scenarios/S05.json": {
+      "type": "object",
+      "properties": {
+        "scenario_id": {
+          "const": "S05"
+        },
+        "dataset_version": {
+          "const": "1.0.0"
+        },
+        "initial_facts": {
+          "type": "object",
+          "properties": {
+            "couriers": {
+              "const": "dataset/courier-activity/couriers.csv"
+            },
+            "deliveries": {
+              "const": "dataset/courier-activity/deliveries.csv"
+            },
+            "destinations": {
+              "const": "dataset/destination-knowledge/destinations.csv"
+            }
+          },
+          "required": [
+            "couriers",
+            "deliveries",
+            "destinations"
+          ],
+          "additionalProperties": false
+        },
+        "operation": {
+          "const": "conventional_ifood_with_lastmile"
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "rewards": {
+              "const": true
+            },
+            "reward_tiers": {
+              "const": true
+            },
+            "cross_platform_earnings_comparison": {
+              "const": true
+            },
+            "collaborative_reports": {
+              "const": true
+            },
+            "assisted_extraction": {
+              "const": true
+            }
+          },
+          "required": [
+            "rewards",
+            "reward_tiers",
+            "cross_platform_earnings_comparison",
+            "collaborative_reports",
+            "assisted_extraction"
+          ],
+          "additionalProperties": false
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "experimental_reward_rules": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "const": "experimental-v1"
+            },
+            "eligibility": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tier_assignment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "amount_brl": {
+              "type": "object",
+              "properties": {
+                "silver": {
+                  "const": "0.50"
+                },
+                "gold": {
+                  "const": "1.00"
+                },
+                "platinum": {
+                  "const": "1.50"
+                }
+              },
+              "required": [
+                "silver",
+                "gold",
+                "platinum"
+              ],
+              "additionalProperties": false
+            },
+            "records": {
+              "const": "dataset/courier-activity/rewards.csv"
+            },
+            "payment_authorization": {
+              "const": false
+            }
+          },
+          "required": [
+            "rule_id",
+            "eligibility",
+            "tier_assignment",
+            "amount_brl",
+            "records",
+            "payment_authorization"
+          ],
+          "additionalProperties": false
+        },
+        "comparison_input": {
+          "const": "dataset/courier-activity/platform-observations.csv"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "dataset_version",
+        "initial_facts",
+        "operation",
+        "features",
+        "purpose",
+        "experimental_reward_rules",
+        "comparison_input"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

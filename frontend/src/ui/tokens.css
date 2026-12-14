@@ -1,0 +1,92 @@
+/* DESIGN.md tokens. Copy changes here first, then update DESIGN.md. Light theme only. */
+
+:root {
+  /* App register: neutrals and brand */
+  --red-500: #ea1d2c;
+  /* Small red text on white: 5.3:1 (red-500 is 4.46:1, below AA 4.5:1). */
+  --red-600-text: #d41927;
+  --red-50: #fdecee;
+  /* Neon outlier: the one loud surface on Missões (a completed, claimable mission). White text 4.85:1. */
+  --red-neon: #e3072a;
+  /* Glow and ring around red-neon only; never text or a fill behind text (white is 3.8:1). */
+  --red-neon-glow: #ff1f45;
+  --red-neon-press: #c4001f;
+  /* Hover/pressed red for filled actions. */
+  --red-700: #c81724;
+  --alert-500: #f84040;
+  --money-500: #18a868;
+  /* Dark money green for small money text and text on cream: 5.4:1 on white, 4.5:1 on cream. */
+  --money-700: #0f7a4a;
+  --money-50: #e6f6ee;
+  --ink-900: #101010;
+  --ink-600: #5c5c5c;
+  --line-200: #e8e8e8;
+  --surface-0: #ffffff;
+  --surface-50: #f8f8f8;
+
+  /* Campaign register */
+  --cream-100: #f8e8d0;
+  --forest-900: #003028;
+  --mint-300: #90c898;
+  --orange-500: #e87028;
+  --mustard-400: #f0a838;
+  /* Mustard for text on cream (Ouro tier word): 4.7:1 on cream-100 (mustard-400 is 1.7:1). */
+  --mustard-700: #945a06;
+  --pink-300: #e880b0;
+
+  /* Type */
+  --font-ui: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-display: var(--font-campaign), "Arial Narrow", sans-serif;
+  --text-body: 16px;
+  --lh-body: 24px;
+  --text-secondary: 14px;
+  --lh-secondary: 20px;
+  --text-title: 20px;
+  --lh-title: 28px;
+  --text-value: 24px;
+  --lh-value: 28px;
+  --text-header: 13px;
+  --lh-header: 16px;
+  --tracking-header: 0.04em;
+
+  /* Shape */
+  --radius-card: 16px;
+  --radius-button: 12px;
+  --radius-pill: 999px;
+  --radius-sheet: 24px;
+
+  /* Space (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Layout */
+  --frame-max: 430px;
+  --target-min: 48px;
+  --button-height: 52px;
+
+  /* Elevation */
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 0.12);
+
+  /* Motion */
+  --motion-fast: 200ms;
+  --motion-progress: 600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Simulation console (Operate register): JSON and paths are data, so they set in mono. */
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --text-mono: 13px;
+  --lh-mono: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-progress: 0ms;
+  }
+}

@@ -1,0 +1,199 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.heading {
+  margin: 0;
+  font: 600 var(--text-title) / var(--lh-title) var(--font-ui);
+}
+
+.count,
+.empty,
+.none {
+  margin: 0;
+  text-wrap: pretty;
+  color: var(--ink-600);
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-200);
+}
+
+.entry {
+  border-bottom: 1px solid var(--line-200);
+}
+
+/* One request: a summary row that expands in place to headers and JSON. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ink-900);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.summary:hover {
+  background: var(--surface-50);
+}
+
+.summary[aria-expanded="true"] {
+  background: var(--surface-50);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.time,
+.duration,
+.status {
+  color: var(--ink-600);
+  font: 400 var(--text-mono) / var(--lh-mono) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  min-width: 3ch;
+  color: var(--ink-900);
+  font-weight: 600;
+}
+
+.flow {
+  font: 600 var(--text-mono) / var(--lh-mono) var(--font-mono);
+  color: var(--ink-900);
+}
+
+.source {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-pill);
+  color: var(--ink-600);
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+}
+
+.method {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink-900);
+  color: var(--surface-0);
+  font: 600 var(--text-mono) / var(--lh-mono) var(--font-mono);
+}
+
+.path {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 400 var(--text-mono) / var(--lh-mono) var(--font-mono);
+  color: var(--ink-900);
+}
+
+/* Outcome labels: green is success, amber is a client error, red is a server or network failure. */
+.pill {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+}
+
+.pill[data-outcome="success"] {
+  background: var(--money-50);
+  color: var(--money-700);
+}
+
+.pill[data-outcome="client_error"] {
+  background: var(--mustard-400);
+  color: var(--ink-900);
+}
+
+.pill[data-outcome="server_error"],
+.pill[data-outcome="network_error"] {
+  background: var(--alert-500);
+  color: var(--ink-900);
+}
+
+.pill[data-outcome="pending"] {
+  background: var(--surface-0);
+  border-color: var(--line-200);
+  color: var(--ink-600);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-4);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px var(--space-3);
+  margin: 0;
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+}
+
+.facts dt {
+  color: var(--ink-600);
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+
+.subhead {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-600);
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  letter-spacing: var(--tracking-header);
+  text-transform: uppercase;
+}
+
+.code {
+  margin: 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--surface-0);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-button);
+  color: var(--ink-900);
+  font: 400 var(--text-mono) / var(--lh-mono) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,456 @@
+/* Perfil. App register throughout; the Fidelidade card is the one Campaign moment. */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.screenTitle {
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  letter-spacing: var(--tracking-header);
+  text-transform: uppercase;
+  color: var(--ink-600);
+}
+
+.secondary {
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-600);
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
+  color: var(--ink-600);
+}
+
+.status p {
+  margin: 0;
+}
+
+/* Identity */
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-1) 0 var(--space-3);
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--red-50);
+  color: var(--red-500);
+  font: 700 var(--text-title) / 1 var(--font-ui);
+  object-fit: cover;
+}
+
+.identityText {
+  min-width: 0;
+}
+
+.name {
+  font: 600 var(--text-title) / var(--lh-title) var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-600);
+}
+
+.metaIcon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Score */
+
+.card {
+  background: var(--surface-0);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+}
+
+.scoreHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.scorePending {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.scoreValue {
+  font: 700 var(--text-value) / var(--lh-value) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meterStep {
+  width: 28px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--line-200);
+}
+
+.meterStep[data-filled="true"] {
+  background: var(--red-500);
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-600);
+}
+
+.captionLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.indicators {
+  margin: var(--space-3) 0 0;
+}
+
+.indicator {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line-200);
+}
+
+.indicator:last-child {
+  padding-bottom: 0;
+  min-height: 0;
+}
+
+.indicator dt {
+  color: var(--ink-900);
+}
+
+.indicator dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-900);
+}
+
+.indicator dd[data-empty="true"] {
+  font-weight: 400;
+  font-size: var(--text-secondary);
+  color: var(--ink-600);
+}
+
+/* Fidelidade (reward moment): iFood ink field, white condensed display, red progress,
+   the tier colour only on the tier word, the mark and the filled weeks. */
+
+.loyalty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--ink-900);
+  color: var(--surface-0);
+}
+
+.loyaltyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.display {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--surface-0);
+}
+
+.displayThin {
+  font-weight: 200;
+  font-size: 32px;
+}
+
+.displayHeavy {
+  font-weight: 800;
+}
+
+/* Tier word in its tier colour on ink: mustard for Ouro (9.6:1), mint for Diamante (10:1). */
+.loyalty[data-tier="OURO"] .displayHeavy {
+  color: var(--mustard-400);
+}
+
+.loyalty[data-tier="DIAMANTE"] .displayHeavy {
+  color: var(--mint-300);
+}
+
+/* simulado tag on the ink field: white outline and text. */
+.loyalty .loyaltyTitle > span {
+  border-color: rgb(255 255 255 / 0.6);
+  color: var(--surface-0);
+}
+
+.loyaltyTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.tierMark {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.tierDisc {
+  fill: var(--line-200);
+}
+
+.tierRing {
+  fill: var(--surface-50);
+}
+
+.tierGem {
+  fill: var(--surface-0);
+}
+
+.tierFacet {
+  fill: var(--line-200);
+}
+
+.tierMark[data-tier="OURO"] .tierDisc {
+  fill: var(--mustard-400);
+}
+
+.tierMark[data-tier="OURO"] .tierRing {
+  fill: color-mix(in srgb, var(--mustard-400), var(--orange-500) 35%);
+}
+
+.tierMark[data-tier="OURO"] .tierGem {
+  fill: var(--surface-0);
+}
+
+.tierMark[data-tier="OURO"] .tierFacet {
+  fill: var(--surface-0);
+}
+
+.tierMark[data-tier="DIAMANTE"] .tierDisc {
+  fill: var(--mint-300);
+}
+
+.tierMark[data-tier="DIAMANTE"] .tierRing {
+  fill: color-mix(in srgb, var(--mint-300), var(--ink-900) 25%);
+}
+
+.tierMark[data-tier="DIAMANTE"] .tierGem {
+  fill: var(--surface-0);
+}
+
+.tierMark[data-tier="DIAMANTE"] .tierFacet {
+  fill: var(--surface-0);
+}
+
+/* Money sits on a white chip: money green stays money green, never on the ink field. */
+.addOn {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--surface-0);
+}
+
+.addOnValue {
+  font: 700 var(--text-value) / var(--lh-value) var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--money-500);
+}
+
+.addOnUnit {
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: var(--ink-900);
+}
+
+.loyaltyNote {
+  margin: 0;
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+}
+
+.progressBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progressText {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.progressText strong {
+  font-weight: 700;
+}
+
+.loyalty [role="progressbar"] {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week {
+  height: 8px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.week[data-filled="true"] {
+  background: var(--red-500);
+}
+
+.loyalty[data-tier="OURO"] .week[data-filled="true"] {
+  background: var(--mustard-400);
+}
+
+.loyalty[data-tier="DIAMANTE"] .week[data-filled="true"] {
+  background: var(--mint-300);
+}
+
+.loyaltyFoot {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  font-size: var(--text-secondary);
+  line-height: var(--lh-secondary);
+  color: rgb(255 255 255 / 0.78);
+}
+
+/* Badges row */
+
+.badgesRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-card);
+  background: var(--surface-0);
+  color: var(--ink-900);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.badgesRow:hover {
+  background: var(--red-50);
+}
+
+.badgesRow:active {
+  background: var(--red-50);
+}
+
+.badgesRow:focus-visible {
+  outline: 2px solid var(--red-500);
+  outline-offset: 2px;
+}
+
+.badgeIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.badgeDisc {
+  fill: var(--red-500);
+}
+
+.badgeRibbon {
+  fill: var(--ink-900);
+}
+
+.badgeStar {
+  fill: var(--surface-0);
+}
+
+.badgesText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.badgesTitle {
+  font-weight: 600;
+}
+
+.chevron {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--red-500);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -1,0 +1,31 @@
+{
+  "scenario_id": "S05",
+  "dataset_version": "1.0.0",
+  "initial_facts": {
+    "couriers": "dataset/courier-activity/couriers.csv",
+    "deliveries": "dataset/courier-activity/deliveries.csv",
+    "destinations": "dataset/destination-knowledge/destinations.csv"
+  },
+  "operation": "conventional_ifood_with_lastmile",
+  "features": {
+    "rewards": true,
+    "reward_tiers": true,
+    "cross_platform_earnings_comparison": true,
+    "collaborative_reports": true,
+    "assisted_extraction": true
+  },
+  "purpose": "Functional testing with synthetic inputs; no business impact is assumed.",
+  "experimental_reward_rules": {
+    "rule_id": "experimental-v1",
+    "eligibility": "All synthetic deliveries are eligible for this functional exercise.",
+    "tier_assignment": "Tiers are assigned cyclically by courier index.",
+    "amount_brl": {
+      "silver": "0.50",
+      "gold": "1.00",
+      "platinum": "1.50"
+    },
+    "records": "dataset/courier-activity/rewards.csv",
+    "payment_authorization": false
+  },
+  "comparison_input": "dataset/courier-activity/platform-observations.csv"
+}
