@@ -1,0 +1,45 @@
+@import "../ui/tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--surface-50);
+  color: var(--ink-900);
+  font: 400 var(--text-body) / var(--lh-body) var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Browser defaults that would otherwise break the palette. */
+::selection {
+  background: var(--red-50);
+  color: var(--ink-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--red-500);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: var(--lh-title);
+}
+
+h1 {
+  font-size: var(--text-title);
+}
+
+.screen {
+  flex: 1;
+  padding: var(--space-5);
+}

@@ -1,0 +1,183 @@
+/* Destination report form and AI draft review. App register: neutrals, red only for actions. */
+
+.form,
+.draft {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line-200);
+  border-radius: 12px;
+  background: var(--surface-0);
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend,
+.label {
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-900);
+}
+
+.kindGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.kindOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-200);
+  border-radius: 999px;
+  font: 500 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-900);
+  cursor: pointer;
+}
+
+.kindOption[data-checked="true"] {
+  border-color: var(--ink-900);
+  background: var(--surface-1, #f4f4f4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-200);
+  border-radius: 8px;
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-900);
+  background: var(--surface-0);
+}
+
+.textarea {
+  resize: vertical;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-900);
+}
+
+.hint {
+  margin: 0;
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-600);
+}
+
+.error {
+  margin: 0;
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--red-600, #b00020);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  background: var(--surface-1, #f4f4f4);
+  font: 500 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-900);
+}
+
+.primary,
+.outline {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  color: var(--surface-0);
+  background: var(--ink-900);
+}
+
+.outline {
+  border: 1px solid var(--ink-900);
+  color: var(--ink-900);
+  background: transparent;
+}
+
+.primary:disabled,
+.outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.draftHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  color: var(--ink-900);
+}
+
+.modeBadge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ink-600);
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-900);
+  white-space: nowrap;
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fieldItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.suggested {
+  font-weight: 400;
+  color: var(--ink-600);
+}
+
+.evidence {
+  margin: 0;
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  color: var(--ink-600);
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

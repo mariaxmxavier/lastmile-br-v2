@@ -1,0 +1,130 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heading {
+  margin: 0;
+  font: 600 var(--text-title) / var(--lh-title) var(--font-ui);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A scenario row: a flat hairline tile. Selection turns the border ink; unavailable rows dim. */
+.item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  background: var(--surface-0);
+  color: var(--ink-900);
+  border: 1px solid var(--line-200);
+  border-radius: var(--radius-button);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.item:hover:not(:disabled) {
+  border-color: var(--ink-900);
+}
+
+.item[aria-pressed="true"] {
+  border-color: var(--ink-900);
+  background: var(--surface-50);
+}
+
+.item:disabled {
+  background: var(--surface-50);
+  color: var(--ink-600);
+  cursor: not-allowed;
+}
+
+.itemTitle {
+  font: 600 var(--text-body) / var(--lh-body) var(--font-ui);
+}
+
+.itemDescription {
+  color: var(--ink-600);
+  font: 400 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+}
+
+.itemMeta {
+  color: var(--ink-600);
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  letter-spacing: var(--tracking-header);
+  font-variant-numeric: tabular-nums;
+}
+
+.reason {
+  color: var(--ink-900);
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+}
+
+/* The guided controls lead the panel so Next and Reset stay in view above the scenario list. */
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line-200);
+}
+
+.progress {
+  margin: 0;
+  color: var(--ink-600);
+  font: 600 var(--text-header) / var(--lh-header) var(--font-ui);
+  letter-spacing: var(--tracking-header);
+  font-variant-numeric: tabular-nums;
+}
+
+.caption {
+  margin: 0;
+  min-height: var(--lh-body);
+  text-wrap: pretty;
+  font: 400 var(--text-body) / var(--lh-body) var(--font-ui);
+}
+
+.failure {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--alert-500);
+  color: var(--ink-900);
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.clear {
+  justify-self: start;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--red-600-text);
+  font: 600 var(--text-secondary) / var(--lh-secondary) var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.clear:disabled {
+  color: var(--ink-600);
+  cursor: not-allowed;
+}

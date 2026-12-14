@@ -1,0 +1,48 @@
+{
+  "dataset_version": "1.0.0",
+  "seed": 20261214,
+  "generation": "Python random.Random-compatible Mersenne Twister; random.seed(20261214); iterate couriers 1..20, deliveries 0..9; draw randint(800,1200) cents once per delivery. Other fields use deterministic formulas documented in README.",
+  "synthetic_only_groups": [
+    "courier-activity",
+    "destination-knowledge"
+  ],
+  "experimental_reward_rules": {
+    "version": "experimental-v1",
+    "eligibility": "all 200 synthetic deliveries eligible for functional exercise",
+    "amount_brl": {
+      "silver": "0.50",
+      "gold": "1.00",
+      "platinum": "1.50"
+    },
+    "not_payment_authorization": true
+  },
+  "counts": {
+    "sources": 172,
+    "evidence": 1,
+    "couriers": 20,
+    "deliveries": 200,
+    "sessions": 20,
+    "rewards": 200,
+    "destinations": 30,
+    "entrances": 30,
+    "platform_observations": 40,
+    "report_facts": 100,
+    "reports": 100,
+    "golden_cases": 20
+  },
+  "report_generation": {
+    "model": "gpt-6-luna",
+    "model_id": "gpt-6-luna",
+    "review_model": "gpt-6-luna",
+    "prompt_version": "courier-pt-v4",
+    "details": "dataset/courier-reports/README.md",
+    "prompt_path": "courier-reports/prompts/courier-pt-v4.json",
+    "prompt_sha256": "53440a4fa2916352e07a37ff593c4f78a49eb9a4a96f58446c803419fd52d914",
+    "reports_per_category": 20,
+    "distinct_wordings": 100,
+    "reviewed_reports": 100,
+    "negative_controls_rejected": 10,
+    "generation_method": "parallel category agents",
+    "review_method": "independent parallel category agents"
+  }
+}

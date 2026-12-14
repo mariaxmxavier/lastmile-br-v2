@@ -1,0 +1,18 @@
+{
+  "scenario_id": "S01",
+  "dataset_version": "1.0.0",
+  "initial_facts": {
+    "couriers": "dataset/courier-activity/couriers.csv",
+    "deliveries": "dataset/courier-activity/deliveries.csv",
+    "destinations": "dataset/destination-knowledge/destinations.csv"
+  },
+  "operation": "conventional_ifood",
+  "features": {
+    "rewards": false,
+    "reward_tiers": false,
+    "cross_platform_earnings_comparison": false,
+    "collaborative_reports": false,
+    "assisted_extraction": false
+  },
+  "purpose": "Functional testing with synthetic inputs; no business impact is assumed."
+}

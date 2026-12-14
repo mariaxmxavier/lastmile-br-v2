@@ -1,0 +1,59 @@
+.frame {
+  width: 100%;
+  max-width: var(--frame-max);
+  margin-inline: auto;
+  position: relative;
+}
+.glass {
+  background: var(--surface-0);
+  position: relative;
+}
+.viewport {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-50);
+  height: var(--phone-height, 100dvh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+@media (pointer: fine) {
+  .viewport { user-select: none; cursor: grab; }
+  .viewport:active { cursor: grabbing; }
+}
+@media (min-width: 600px) and (min-height: 640px) {
+  .frame {
+    width: min(434px, calc((100dvh - 24px) * 433 / 882));
+    max-width: none;
+    aspect-ratio: 433 / 882;
+    margin-block: max(12px, calc((100dvh - 884px) / 2));
+    container-type: inline-size;
+  }
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/iphone.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
+  .glass {
+    position: absolute;
+    inset: 2.18254% 5.13857% 2.18254% 4.90762%;
+    border-radius: 14.31% / 6.61%;
+    overflow: clip;
+    padding-block: 13cqw 5cqw;
+    transform: translateZ(0);
+    --phone-height: calc(194.8cqw - 18cqw);
+  }
+  .glass::after {
+    content: "";
+    position: absolute;
+    width: 28%;
+    height: 4px;
+    bottom: 1.8cqw;
+    left: 36%;
+    background: var(--ink-900);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .viewport { height: 100%; scrollbar-width: none; }
+}

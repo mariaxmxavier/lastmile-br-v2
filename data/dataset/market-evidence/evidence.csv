@@ -1,0 +1,2 @@
+evidence_id,source_id,description,value,unit,period,scope,platform,provenance,verification_state,reference
+EV001,Q11.2-minimal-data:DS01,Median delivery distance in independent rapid-delivery operations,2.8,km,2026-11,"Completed deliveries with valid records in independent rapid-delivery operations in Brazil; market aggregate, not app-specific",,real_aggregate,reported_by_source,docs/last30days/briefs/Q11.2-minimal-data/simulation-parameters.csv:P01

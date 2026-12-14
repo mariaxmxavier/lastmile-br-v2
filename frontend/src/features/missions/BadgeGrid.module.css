@@ -1,0 +1,14 @@
+/* Badge emblems: the authored art carries the colour; this only sizes and settles it. */
+
+.emblem {
+  display: block;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+button:hover > .emblem,
+button[aria-pressed="true"] > .emblem {
+  transform: translateY(-2px);
+}
