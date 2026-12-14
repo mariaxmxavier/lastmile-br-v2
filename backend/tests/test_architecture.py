@@ -13,7 +13,7 @@ import pytest
 
 APP_ROOT = Path(__file__).resolve().parents[1] / "app"
 
-FEATURE_MODULES = ("earnings", "rewards", "destination_knowledge", "scenarios")
+FEATURE_MODULES = ("earnings", "rewards", "destination_knowledge", "scenarios", "market_evidence")
 ALLOWED_CROSS_IMPORTS = frozenset({"shared", "db"})
 
 # Pure rule modules: no FastAPI, no SQL, no HTTP.
@@ -29,6 +29,7 @@ DOMAIN_FILES = (
     "destination_knowledge/extraction/prompt.py",
     "destination_knowledge/extraction/errors.py",
     "destination_knowledge/extraction/config.py",
+    "market_evidence/domain.py",
     "shared/money.py",
     "shared/provenance.py",
     "shared/flags.py",

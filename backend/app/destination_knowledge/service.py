@@ -14,7 +14,10 @@ corrected or confirmed by the submitter.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import secrets
 import sqlite3
 from collections import Counter
 from collections.abc import Iterable, Mapping
@@ -40,6 +43,13 @@ DRAFT_DECISIONS: dict[str, str] = {
     "correct": "corrected",
     "reject": "rejected",
 }
+
+
+# Demo mechanism, not real authentication: a per-process secret signs the report
+# id and creation time. The token returned at submit time unlocks raw text for
+# that report only. Restarting the server invalidates every token.
+_TOKEN_SECRET = secrets.token_bytes(32)
+_DRAFT_TEXT_KEYS = ("value", "quote", "reason", "text")
 
 
 class KnowledgeError(Exception):
@@ -149,9 +159,45 @@ def _public_review(state: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def submitter_token(connection: sqlite3.Connection, report_id: str) -> str:
+    """Return the demo submitter token for a submitted report."""
+    created = connection.execute(
+        "SELECT created_at FROM report_revisions WHERE report_id = ? "
+        "ORDER BY revision LIMIT 1",
+        (report_id,),
+    ).fetchone()
+    message = f"{report_id}|{created['created_at'] if created else ''}".encode()
+    return hmac.new(_TOKEN_SECRET, message, hashlib.sha256).hexdigest()[:32]
+
+
+def is_submitter(
+    connection: sqlite3.Connection, report_id: str, token: str | None
+) -> bool:
+    """True when ``token`` is the submitter token of a submitted (non-seed) report."""
+    if not token:
+        return False
+    row = connection.execute(
+        "SELECT origin FROM reports WHERE report_id = ?", (report_id,)
+    ).fetchone()
+    if row is None or row["origin"] != "submitted":
+        return False
+    return hmac.compare_digest(token, submitter_token(connection, report_id))
+
+
 def _report_payload(
-    connection: sqlite3.Connection, row: sqlite3.Row, *, detail: bool = False
+    connection: sqlite3.Connection,
+    row: sqlite3.Row,
+    *,
+    detail: bool = False,
+    raw: bool = False,
 ) -> dict[str, Any]:
+    counts: Counter[str] = Counter()
+
+    def view(value: str | None) -> str | None:
+        if raw or value is None:
+            return value
+        return redact_text(value, counts)
+
     payload: dict[str, Any] = {
         "report_id": row["report_id"],
         "origin": row["origin"],
@@ -159,7 +205,7 @@ def _report_payload(
         "courier_id": row["courier_id"],
         "delivery_id": row["delivery_id"],
         "kind": row["kind"],
-        "text": row["text"],
+        "text": view(row["text"]),
         "source_date": row["source_date"],
         "revision": row["revision"],
         "provenance": row["provenance"],
@@ -172,7 +218,7 @@ def _report_payload(
             {
                 "revision": rev["revision"],
                 "kind": rev["kind"],
-                "text": rev["text"],
+                "text": view(rev["text"]),
                 "source_date": rev["source_date"],
                 "created_at": rev["created_at"],
             }
@@ -188,6 +234,8 @@ def _report_payload(
                 (row["report_id"],),
             ).fetchall()
         ]
+    payload["redacted"] = not raw
+    payload["redactions"] = [] if raw else redaction_summary(counts)
     return payload
 
 
@@ -332,21 +380,83 @@ def submit_report(
             (report_id, now),
         )
     connection.commit()
-    return _report_payload(connection, _fetch_report(connection, report_id))
+    payload = _report_payload(
+        connection, _fetch_report(connection, report_id), raw=True
+    )
+    payload["submitter_token"] = submitter_token(connection, report_id)
+    return payload
 
 
-def get_report(connection: sqlite3.Connection, report_id: str) -> dict[str, Any]:
+def get_report(
+    connection: sqlite3.Connection, report_id: str, token: str | None = None
+) -> dict[str, Any]:
     """Return one report with revisions and draft ids.
 
-    Raw text is returned here. Only the submitter and reviewer use this endpoint;
-    shared output goes through guidance and review responses, which are redacted.
+    Raw text is returned only when ``token`` is the submitter token of this
+    report. Every other caller gets redacted text.
 
     Raises:
         KnowledgeError: 404 when the report does not exist.
     """
+    row = _fetch_report(connection, report_id)
     return _report_payload(
-        connection, _fetch_report(connection, report_id), detail=True
+        connection, row, detail=True, raw=is_submitter(connection, report_id, token)
     )
+
+
+def pending_reports(
+    connection: sqlite3.Connection, destination_id: str | None = None
+) -> dict[str, Any]:
+    """Return the review queue: seeded research reports with no review yet, redacted."""
+    rows = connection.execute(
+        "SELECT * FROM reports WHERE origin = 'seed' "
+        "AND (? IS NULL OR destination_id = ?) ORDER BY report_id",
+        (destination_id, destination_id),
+    ).fetchall()
+    items = []
+    for row in rows:
+        reviewed = connection.execute(
+            "SELECT 1 FROM report_reviews WHERE report_id = ?", (row["report_id"],)
+        ).fetchone()
+        if reviewed:
+            continue
+        item = _report_payload(connection, row, detail=True)
+        item.pop("revisions", None)
+        items.append(item)
+    return {"reports": items, "count": len(items)}
+
+
+def redact_draft(draft: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of a draft with personal data and access codes removed."""
+    counts: Counter[str] = Counter()
+
+    def walk(node: Any) -> Any:
+        if isinstance(node, dict):
+            return {
+                k: (
+                    redact_text(v, counts)
+                    if k in _DRAFT_TEXT_KEYS and isinstance(v, str)
+                    else walk(v)
+                )
+                for k, v in node.items()
+            }
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        return node
+
+    result = walk(draft)
+    result["redacted"] = True
+    result["redactions"] = redaction_summary(counts)
+    return result
+
+
+def draft_view(
+    connection: sqlite3.Connection, draft: dict[str, Any], token: str | None
+) -> dict[str, Any]:
+    """Raw draft for the report's submitter, redacted draft for everyone else."""
+    if is_submitter(connection, draft["report_id"], token):
+        return {**draft, "redacted": False, "redactions": []}
+    return redact_draft(draft)
 
 
 def correct_report(
@@ -356,6 +466,7 @@ def correct_report(
     text: str | None = None,
     kind: str | None = None,
     source_date: str | None = None,
+    token: str | None = None,
 ) -> dict[str, Any]:
     """Apply a correction and store a new revision. Review status is unchanged.
 
@@ -391,7 +502,10 @@ def correct_report(
     )
     connection.commit()
     return _report_payload(
-        connection, _fetch_report(connection, report_id), detail=True
+        connection,
+        _fetch_report(connection, report_id),
+        detail=True,
+        raw=is_submitter(connection, report_id, token),
     )
 
 
@@ -563,9 +677,11 @@ def review_draft(
             "text": redact_text(report["text"], counts),
             "redactions": redaction_summary(counts),
         }
+    report = _fetch_report(connection, row["report_id"])
     return {
         "draft_id": draft_id,
         "review": {"decision": decision, "reviewed_at": reviewed_at},
         "review_status": decision,
         "published": published,
+        "guidance": destination_guidance(connection, report["destination_id"]),
     }

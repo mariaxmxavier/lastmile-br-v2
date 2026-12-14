@@ -184,6 +184,8 @@ export interface TierView {
   amount: string;
   assignment: string;
   threshold: string;
+  sourceQuote: string | null;
+  sourcePath: string | null;
   current: boolean;
 }
 
@@ -194,6 +196,8 @@ export function tierViews(response: RewardTiersResponse, current: RewardTier | n
     amount: `${formatMoney(tier.amount_per_delivery)} por entrega`,
     assignment: tier.criteria.assignment,
     threshold: THRESHOLD_COPY,
+    sourceQuote: tier.criteria.source_quote ?? null,
+    sourcePath: tier.criteria.source_path ?? null,
     current: tier.tier === current,
   }));
 }

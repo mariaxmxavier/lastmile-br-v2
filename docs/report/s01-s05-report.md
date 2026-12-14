@@ -52,11 +52,11 @@ All 200 synthetic deliveries are eligible under `experimental-v1`. Tiers follow 
 
 | Area | Fixture | Live | Fallback |
 | --- | --- | --- | --- |
-| Frontend data (`frontend/src/api/client.ts`) | Default when `NEXT_PUBLIC_API_BASE_URL` is unset; returns contract examples without network | Calls the backend when `NEXT_PUBLIC_API_BASE_URL` is set or live mode is selected | Not documented in the client; no automatic switch to fixture data was found in `client.ts` |
+| Frontend data (`frontend/src/api/client.ts`) | Default when `NEXT_PUBLIC_API_BASE_URL` is unset; returns contract examples without network | Calls the backend when `NEXT_PUBLIC_API_BASE_URL` is set or live mode is selected | No automatic switch to fixture data in `client.ts` |
 | Backend data | Seeded SQLite from the dataset (`LASTMILE_DB`); reset via `POST /api/demo/reset` | Same database, served through the API | None |
-| Report extraction (`extraction/service.py`) | `preferred_mode="fixture"` skips the model and uses research reports matched by normalized text (`courier-reports/reports.jsonl`) | `preferred_mode="live"` calls Ollama `llama3.2:3b`, temperature 0, prompt `extraction-pt-v1` | If the model is unreachable or returns invalid output: matching fixture, then manual draft with every field unknown (`mode: manual_fallback`) |
+| Report extraction (`extraction/service.py`) | `preferred_mode="fixture"` skips the model and uses research reports matched by normalized text (`courier-reports/reports.jsonl`) | `preferred_mode="live"` calls Ollama `llama3.2:3b`, temperature 0, prompt `extraction-pt-v1` | If the model fails: matching fixture, then manual draft with every field unknown (`mode: manual_fallback`). The draft carries `fallback_reason`: `timeout`, `connection_error`, `invalid_json`, `schema_error` or `ungrounded` |
 
-Each extraction draft records its `mode` and `model_config`. The quality of live extraction is unverified. The fixture mode and the fallback mode were not compared against live output in this repository.
+Each extraction draft records its `mode`, `fallback_reason` and `model_config`. Live extraction quality is verified only on five cases (section 7, `docs/evaluation/ai-evaluation.md`). The fixture and fallback modes were not compared against live output beyond that. `preferred_mode` accepts `live`, `fixture` or `manual`; the final verification found the router rejected `manual` (422) although the contract allows it, and fixed it.
 
 ## 5. The 12 research variables
 
@@ -89,9 +89,10 @@ No figure for these three outcomes appears in the product or in this report. Any
 
 - Synthetic data only. Payments, rewards, observations and reports are invented for functional coverage. They are not inferred from external research.
 - The reward rule is experimental. It is not payment authorization, settlement or contest handling, all of which are out of scope.
-- Live extraction quality is unverified beyond five cases. The five V2 cases (GOLD-001, 002, 004, 010, 016) run through `backend/evals/` with `llama3.2:3b`. Three local runs passed 3 of 5 each time (GOLD-001 and GOLD-004 failed). Details are in `docs/evaluation/ai-evaluation.md`.
-- The mobile walkthroughs are Playwright tests for S01 and S05 only, in fixture extraction mode by default.
-- Contract lint and API generation depend on V1 files outside this repository (see `README.md`).
+- Live extraction quality is unverified beyond five cases. The five V2 cases (GOLD-001, 002, 004, 010, 016) run through `backend/evals/` with `llama3.2:3b`. With prompt `extraction-pt-v2` the latest run passed 4 of 5; GOLD-004 fell back to manual entry because the model's evidence quote differs from the report in capitalisation. The prompt was tuned after the failures were seen, so this is not an independent measurement. Details are in `docs/evaluation/ai-evaluation.md`.
+- Redaction is pattern-based. Codes spelled in words ("mil duzentos e trinta e quatro"), codes with no keyword ("portão: 1234"), obfuscated e-mail ("joao arroba gmail"), RG numbers and bare names without "meu nome é", "me chamo" or "sou o/a" are not detected.
+- The frontend does not send `X-Submitter-Token`, so a submitter sees redacted text when reading back their own report.
+- The Playwright suite has S01, S05, pending-review and live-extraction specs. Extraction is in fixture mode by default; `E2E_EXTRACTION_MODE=live` needs a local Ollama model.
 
 ### Research inputs (not V2 results)
 
@@ -107,13 +108,21 @@ Run on Windows 11, PowerShell, in this repository. Exit codes are from the comma
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Backend tests | `cd backend; uv run --python 3.13 pytest -p no:cacheprovider -q` | 196 passed, exit 0. One warning: httpx deprecation in Starlette TestClient. |
+| Backend tests | `cd backend; uv run --python 3.13 pytest` | 269 passed, 1 warning (httpx deprecation in Starlette TestClient). One earlier full run showed a single failure in `test_seed_parity.py::test_reset_is_repeatable` while other agents were editing in parallel; it did not recur in later full runs and its cause is not established. |
 | Frontend typecheck | `cd frontend; npx tsc --noEmit` | exit 0 |
-| Frontend unit tests | `cd frontend; npx vitest run` | 25 files, 263 tests passed |
-| Frontend build | `cd frontend; npm run build` | exit 0. Routes: `/`, `/assistente`, `/ganhos`, `/missoes`, `/perfil`, `/rota`, `/rotas` |
-| Mobile E2E (S01, S05) | `cd frontend; npm run test:e2e` | 2 passed (S01 1.5 s, S05 1.6 s), exit 0, Chromium 390x844 |
-| Eval check unit tests | `cd backend; uv run --python 3.13 --with pytest pytest evals/test_checks.py` | 17 passed in the earlier run (17 passing marks, no failures); exit status not captured |
-| AI evaluation, run 3 | `cd backend; uv run --python 3.13 --with openai-agents python -m evals.run --out <file.json>` | 3 of 5 passed, exit 1 (not all passed). Failures: GOLD-001 (no grounded entrance or wait), GOLD-004 (fell back to manual entry, so the live check failed). Same outcome as run 2. |
+| Frontend unit tests | `cd frontend; npx vitest run` | 25 files, 267 tests passed |
+| Frontend build | `cd frontend; npm run build` | exit 0 |
+| Contract lint | `cd frontend; npm run lint:contracts` | exit 0 (after `npm run gen:api`) |
+| E2E, fixture mode | `cd frontend; npm run test:e2e` | 3 passed, 1 skipped (live-extraction), Chromium 390x844, ports 8100/3100 |
+| E2E, live mode | `$env:E2E_EXTRACTION_MODE='live'; npm run test:e2e` | 4 passed, including `live-extraction.spec.ts` against local Ollama `llama3.2:3b` |
+| Privacy, adversarial | `backend/tests/test_privacy_adversarial.py` (17 crafted inputs, 2 tests each, included in the 269) | pass after the fixes below |
+| Eval check unit tests | `cd backend; uv run --python 3.13 --with pytest pytest evals/test_checks.py -q` | 17 passed |
+| AI evaluation (latest) | `cd backend; uv run --python 3.13 --with openai-agents python -m evals.run --out <file.json>` | 4 of 5 passed. GOLD-004 fell back to `manual_fallback`. Same as runs 4 to 6 in the evaluation doc. |
+
+Defects found and fixed in the final verification pass:
+
+- Redaction leaks found with crafted inputs: CPF with spaces (`123 456 789 09`), phone with spaced digits (`11 9 1234 5678`), lowercase plates (`abc1d23`), access codes that start with a letter (`senha: abc123`), codes more than three words after the keyword (`Código de acesso do condomínio: 7788`), spaced digits (`código 1 2 3 4`), codes ending in `#` (`1234#`), and names introduced by `me chamo` or `chamo-me`. `backend/app/destination_knowledge/redaction.py` now covers them. Cases still not covered are listed in section 7.
+- `POST /api/reports/{id}/extractions` rejected `preferred_mode: "manual"` with 422 although the contract allows it. The router now accepts `live`, `fixture`, `manual` or omitted (backend env default). `docs/api/openapi.json` and `frontend/src/api/v2/generated.ts` were regenerated.
 
 Failure found and fixed during this verification: the first E2E run failed both walkthroughs with `POST /api/demo/reset` returning 404. Playwright reused servers already listening on ports 8000 and 3000. Those belonged to another project, a V1 mock API and a Next.js server, so this repository's reset route was never reached. The fix was to move the E2E servers to ports 8100 and 3100 (overridable through `E2E_API_PORT` and `E2E_WEB_PORT`) and to stop reusing existing servers. The rerun passed.
 
@@ -121,7 +130,7 @@ Scope of these results: the five AI cases are not a model leaderboard or an acce
 
 ### User stories (1 to 18)
 
-Status: done = implemented and tested; partial = implemented with a stated gap.
+Status: done = implemented and tested; partial = implemented with a stated gap. All 18 stories are done as of the final verification; stated limits are in section 7.
 
 | # | Story | Status | Evidence |
 | --- | --- | --- | --- |
@@ -138,7 +147,7 @@ Status: done = implemented and tested; partial = implemented with a stated gap.
 | 11 | Unknown values stay unknown | done | `backend/tests/test_extraction.py` (`test_value_without_exact_evidence_becomes_unknown`), `ExtractionReview.tsx` (`Desconhecido` placeholder) |
 | 12 | Accept, correct or reject a draft | done | `backend/tests/test_destination_knowledge.py` (`test_draft_accept_…`, `…correct…`, `…reject…`), `ExtractionReview.tsx` |
 | 13 | Manual completion when the model is unavailable | done | `backend/tests/test_extraction.py` (`test_unreachable_model_falls_back_to_manual_for_unknown_text`), `test_destination_knowledge.py` (`test_manual_fallback_draft_has_every_field_unknown`) |
-| 14 | Shared reports omit personal data and access codes | partial | Shared guidance is redacted (`test_shared_guidance_is_redacted_but_detail_keeps_raw_text`). Gap: `GET /api/reports/{id}` returns the raw text with no authentication, by contract, so personal data entered by a courier stays retrievable through that route. |
+| 14 | Shared reports omit personal data and access codes | done | `backend/tests/test_privacy_adversarial.py` (CPF, phone, e-mail, plate, `código do portão 1234`, `senha`, names; checked on guidance, report detail, pending queue and drafts), `test_destination_knowledge.py`. `GET /api/reports/{id}` and drafts are redacted unless `X-Submitter-Token` matches. Limits: pattern-based redaction (section 7); the frontend does not send the token. |
 | 15 | Switch S01/S05 and reset the fixtures | done | `backend/tests/test_scenarios.py` (`test_demo_reset_returns_to_s01…`), `frontend/src/features/scenario/scenario.test.tsx`, E2E helpers |
 | 16 | Show live, fixture or fallback mode | done | `frontend/src/features/reports/ExtractionReview.tsx` (`data-mode` badge), `backend/tests/test_extraction.py` (mode tests) |
 | 17 | S01 and S05 start from the same facts | done | `backend/tests/test_seed_parity.py`, `backend/tests/test_workflow.py` (`test_s01_and_s05_share_seeded_report_rows`) |

@@ -24,10 +24,10 @@ ACCESS_CODE_PLACEHOLDER = "[código de acesso removido]"
 # Keyword, then up to three non-numeric words, then a token that starts with a digit.
 _ACCESS_CODE_KEYWORD_RE = re.compile(
     r"(?i)\b(?:c[óo]digo|senha|cadeado)"
-    r"(?:\s+(?!\d)[^\s,.;:]+){0,3}?"
-    r"\s*[:\-]?\s*[#*]?\d[\w#*-]*"
+    r"(?:\s+(?!\d)[^\s,.;:]+){0,5}?"
+    r"\s*[:\-]?\s*[#*]?(?=[\w#*-]*\d)[\w#*-]+(?:\s\d\b)*"
 )
-_HASH_CODE_RE = re.compile(r"#\s?\d+")
+_HASH_CODE_RE = re.compile(r"#\s?\d+|\b\d+\s?#")
 
 _ADDRESS_RE = re.compile(
     r"(?i)\b(?:rua|r\.|avenida|av\.|travessa|alameda|estrada|rodovia|praça)\s+"
@@ -36,13 +36,13 @@ _ADDRESS_RE = re.compile(
 )
 
 _EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_CPF_RE = re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b|\b\d{11}\b")
+_CPF_RE = re.compile(r"\b\d{3}[.\s]\d{3}[.\s]\d{3}[-.\s]?\d{2}\b|\b\d{11}\b")
 _PHONE_RE = re.compile(
-    r"(?<!\d)(?:\+?55[\s-]?)?(?:\(?\d{2}\)?[\s-]?)?9?\d{4}[\s-]?\d{4}(?!\d)"
+    r"(?<!\d)(?:\+?55[\s-]?)?(?:\(?\d{2}\)?[\s-]?)?(?:9[\s-]?)?\d{4}[\s-]?\d{4}(?!\d)"
 )
-_PLATE_RE = re.compile(r"\b[A-Z]{3}-?\d[A-Z0-9]\d{2}\b")
+_PLATE_RE = re.compile(r"(?i)\b[A-Z]{3}-?\d[A-Z0-9]\d{2}\b")
 _NAME_RE = re.compile(
-    r"(?i)(\bmeu nome [ée]|\bsou (?:o|a))\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,2})"
+    r"(?i)(\bmeu nome [ée]|\bsou (?:o|a)|\bme chamo|\bchamo-me)\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,2})"
 )
 
 

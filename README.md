@@ -90,14 +90,14 @@ If Ollama is unreachable or its output is invalid, the backend falls back to a r
 
 ## Tests
 
-Backend (pytest, 196 tests, uses a temporary SQLite database seeded from the dataset):
+Backend (pytest, 269 tests, uses a temporary SQLite database seeded from the dataset):
 
 ```powershell
 cd backend
 uv run --python 3.13 pytest
 ```
 
-Frontend unit and component tests (Vitest, 263 tests in 25 files, jsdom):
+Frontend unit and component tests (Vitest, 267 tests in 25 files, jsdom):
 
 ```powershell
 cd frontend
@@ -113,14 +113,14 @@ npm run typecheck
 
 ### End-to-end walkthroughs (Playwright, mobile viewport)
 
-Two mobile walkthroughs run in Chromium at 390x844 against the real FastAPI backend and the Next.js dev server. Playwright starts both, each on an isolated SQLite file under `frontend/test-results/e2e/`.
+Mobile specs (S01, S05, pending review, optional live extraction) run in Chromium at 390x844 against the real FastAPI backend and the Next.js dev server. Playwright starts both, each on an isolated SQLite file under `frontend/test-results/e2e/`.
 
 ```powershell
 cd frontend
 npm run test:e2e
 ```
 
-Set `E2E_EXTRACTION_MODE=live` to use the local Ollama model (default is fixture mode). Ports are `8100` and `3100` by default; existing servers on those ports are not reused. Also `frontend/src/features/simulation/scenarios.e2e.test.ts` is a Vitest scripted playback (fetch stubbed), which is separate from the browser suite.
+Set `E2E_EXTRACTION_MODE=live` to use the local Ollama model (default is fixture mode; the live spec is skipped without it). Ports are `8100` and `3100` by default; existing servers on those ports are not reused. Also `frontend/src/features/simulation/scenarios.e2e.test.ts` is a Vitest scripted playback (fetch stubbed), which is separate from the browser suite.
 
 ### Evals
 
@@ -132,11 +132,11 @@ uv run --python 3.13 --with pytest pytest evals/test_checks.py
 uv run --python 3.13 --with openai-agents python -m evals.run --out <file.json>
 ```
 
-Latest local run: 3 of 5 passed with `llama3.2:3b` (see the evaluation doc). Extraction quality is not established beyond these five cases.
+Latest local run: 4 of 5 passed with `llama3.2:3b` and prompt `extraction-pt-v2`; GOLD-004 fell back to manual entry (see the evaluation doc). Extraction quality is not established beyond these five cases.
 
-### Contract lint and generation (not runnable in this repo)
+### Contracts
 
-`npm run lint:contracts` and `npm run gen:api` read the V1 OpenAPI files from `../services/<service>/contract/openapi.yaml`. Those files live in the V1 repository, not in this one, so both scripts fail here. Run them only from a checkout that contains the V1 `services/` directory.
+The V2 contract is generated from the FastAPI app. `npm run gen:api` (in `frontend/`) runs `backend/scripts/export_openapi.py` to write `docs/api/openapi.json`, then runs openapi-typescript to write `frontend/src/api/v2/generated.ts`. `npm run lint:contracts` fails if either file is stale against the app. Requires `uv` and the backend environment. The V1 `src/api/generated/` clients remain only because V1 screens still import them.
 
 ## Project layout
 
@@ -183,4 +183,4 @@ Facts about the research inputs. These are not results of this V2 repository:
 2. Courier reports: gpt-6-luna both wrote and reviewed them, so the review is not independent. This was noted when closing research issues #4 and #1.
 3. The dataset is synthetic, and no business impact was measured.
 
-V2 results are separate from these facts. The five-case V2 extraction evaluation ran `llama3.2:3b` and passed 3 of 5 (see `docs/evaluation/ai-evaluation.md`). It does not measure the research evaluation above.
+V2 results are separate from these facts. The five-case V2 extraction evaluation ran `llama3.2:3b` and passed 4 of 5 (see `docs/evaluation/ai-evaluation.md`). It does not measure the research evaluation above.

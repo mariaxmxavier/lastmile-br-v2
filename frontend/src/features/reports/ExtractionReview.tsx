@@ -9,6 +9,8 @@ import {
   MODE_BADGE,
   UNKNOWN_LABEL,
   buildCorrections,
+  type ExtractionDraftView,
+  fallbackReasonText,
   changedFields,
   initialEdits,
   type DraftEdits,
@@ -85,7 +87,7 @@ export function ExtractionReview({ draft, onReviewed }: ExtractionReviewProps) {
 
       {draft.mode === "manual_fallback" ? (
         <p className={styles.notice} role="status">
-          O modelo não respondeu. Preencha os campos manualmente.
+          {fallbackReasonText((draft as ExtractionDraftView).fallback_reason)} Preencha os campos manualmente.
         </p>
       ) : null}
 
@@ -162,3 +164,5 @@ export function ExtractionReview({ draft, onReviewed }: ExtractionReviewProps) {
     </section>
   );
 }
+
+

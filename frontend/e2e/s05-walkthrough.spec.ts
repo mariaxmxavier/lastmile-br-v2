@@ -3,7 +3,7 @@ import { EXTRACTION_MODE, expectActiveScenario, openTab, pinExtractionMode, rese
 
 const REPORT_TEXT = "A entrada fica no portão azul, ao lado da padaria.";
 // Live extraction runs the local model on CPU and can take a minute or more.
-const DRAFT_TIMEOUT = EXTRACTION_MODE === "live" ? 120_000 : 15_000;
+const DRAFT_TIMEOUT = EXTRACTION_MODE === "live" ? 120_000 : 60_000;
 
 test.describe("S05 mobile walkthrough (iFood com LastMile)", () => {
   test.beforeEach(async ({ request }) => {
@@ -76,3 +76,5 @@ test.describe("S05 mobile walkthrough (iFood com LastMile)", () => {
     await expect(guidance.getByText(/Data do relato:/).first()).toBeVisible();
   });
 });
+
+

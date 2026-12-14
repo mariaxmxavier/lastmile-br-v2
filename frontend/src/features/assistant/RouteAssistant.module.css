@@ -184,3 +184,30 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.pendingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.pendingItem {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid #e5e5e5;
+}
+
+.outline {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #ea1d2c;
+  border-radius: 8px;
+  background: #fff;
+  color: #ea1d2c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

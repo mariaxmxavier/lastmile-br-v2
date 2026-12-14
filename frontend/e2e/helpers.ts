@@ -28,18 +28,16 @@ export async function expectActiveScenario(page: Page, scenario: ScenarioId): Pr
 }
 
 /**
- * Extraction mode for the walkthrough. The UI always sends preferred_mode "live". Fixture is the
- * default because it is deterministic and does not depend on a local model's speed. Set
- * E2E_EXTRACTION_MODE=live to exercise the local Ollama model (slow on CPU, wait is longer).
+ * Extraction mode override. By default the UI sends no preferred_mode and the backend default
+ * applies. Set E2E_EXTRACTION_MODE=live or fixture to pin the mode in the request body. Live runs the
+ * local Ollama model (slow on CPU) and is used only by the optional live-extraction spec.
  */
-export const EXTRACTION_MODE: "live" | "fixture" =
-  process.env.E2E_EXTRACTION_MODE === "live" ? "live" : "fixture";
+export const EXTRACTION_MODE: "live" | "fixture" | null =
+  process.env.E2E_EXTRACTION_MODE === "live" ? "live" : process.env.E2E_EXTRACTION_MODE === "fixture" ? "fixture" : null;
 
-/**
- * Rewrites the preferred_mode of POST /api/reports/{id}/extractions in the browser, so the
- * request uses the contract's mechanism (ExtractionRequest.preferred_mode) with the chosen mode.
- */
-export async function pinExtractionMode(page: Page, mode: "live" | "fixture" = EXTRACTION_MODE): Promise<void> {
+/** Rewrites preferred_mode of POST /api/reports/{id}/extractions when a mode is pinned. No-op otherwise. */
+export async function pinExtractionMode(page: Page, mode: "live" | "fixture" | null = EXTRACTION_MODE): Promise<void> {
+  if (mode === null) return;
   await page.route(/\/api\/reports\/[^/]+\/extractions$/, async (route) => {
     if (route.request().method() !== "POST") return route.continue();
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
@@ -51,3 +49,4 @@ export async function pinExtractionMode(page: Page, mode: "live" | "fixture" = E
 export async function openTab(page: Page, label: string): Promise<void> {
   await page.getByRole("link", { name: label, exact: true }).click();
 }
+

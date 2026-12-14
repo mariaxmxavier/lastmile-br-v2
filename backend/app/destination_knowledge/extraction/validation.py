@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -16,6 +17,58 @@ from .errors import InvalidModelOutputError
 from .schema import FIELD_SPECS, MAX_WAIT_MINUTES, FieldSpec
 
 ANSWER_KEYS = frozenset({"value", "evidence"})
+
+_UNITS = {
+    "zero": 0, "um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4,
+    "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9, "dez": 10, "onze": 11,
+    "doze": 12, "treze": 13, "catorze": 14, "quatorze": 14, "quinze": 15,
+    "dezesseis": 16, "dezessete": 17, "dezoito": 18, "dezenove": 19,
+}
+_TENS = {
+    "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50, "sessenta": 60,
+    "setenta": 70, "oitenta": 80, "noventa": 90,
+}
+_HUNDREDS = {"cem": 100, "cento": 100, "duzentos": 200, "trezentos": 300}
+_ALL_WORDS = {**_UNITS, **_TENS, **_HUNDREDS}
+
+
+def _fold(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _numbers_in(quote: str) -> set[int]:
+    """Integers written in ``quote`` as digits or Portuguese number words.
+
+    Handles runs such as ``vinte e cinco`` (25) and ``meia hora`` (30).
+
+    Args:
+        quote: Evidence quote.
+
+    Returns:
+        Every integer the quote states, including each word of a compound.
+    """
+    found = {int(m) for m in re.findall(r"(?<!\d)\d+(?!\d)", quote)}
+    words = re.findall(r"[a-z]+", _fold(quote))
+    if "meia" in words and "hora" in words:
+        found.add(30)
+    index = 0
+    while index < len(words):
+        if words[index] not in _ALL_WORDS:
+            index += 1
+            continue
+        total = _ALL_WORDS[words[index]]
+        found.add(total)
+        index += 1
+        while (
+            index + 1 < len(words)
+            and words[index] == "e"
+            and words[index + 1] in _ALL_WORDS
+        ):
+            total += _ALL_WORDS[words[index + 1]]
+            found.add(total)
+            index += 2
+    return found
 
 
 @dataclass(frozen=True)
@@ -47,9 +100,13 @@ def parse_model_output(raw: str) -> dict[str, FieldAnswer]:
     try:
         payload = json.loads(raw)
     except (json.JSONDecodeError, TypeError) as error:
-        raise InvalidModelOutputError("Saída do modelo não é JSON") from error
+        raise InvalidModelOutputError(
+            "Saída do modelo não é JSON", reason="invalid_json"
+        ) from error
     if not isinstance(payload, dict):
-        raise InvalidModelOutputError("Saída do modelo não é um objeto")
+        raise InvalidModelOutputError(
+            "Saída do modelo não é um objeto", reason="invalid_json"
+        )
     expected = {spec.name for spec in FIELD_SPECS}
     if set(payload) != expected:
         raise InvalidModelOutputError(
@@ -153,6 +210,7 @@ def _ground_one(
         return GroundedValue(spec.name, value.strip(), quote, start, start + len(quote))
     if not isinstance(value, int) or not 0 <= value <= MAX_WAIT_MINUTES:
         return None
-    if not re.search(rf"(?<!\d){value}(?!\d)", quote):
+    if value not in _numbers_in(quote):
         return None
     return GroundedValue(spec.name, value, quote, start, start + len(quote))
+

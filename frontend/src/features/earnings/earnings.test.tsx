@@ -457,3 +457,42 @@ describe("Ganhos screen failures", () => {
     await screen.findByRole("region", { name: "Recompensas simuladas" });
   });
 });
+
+describe("market context and tier criteria", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("parses market evidence and keeps unknown values null", async () => {
+    const { parseMarketEvidence } = await import("./marketEvidence");
+    const items = parseMarketEvidence({
+      items: [{ evidence_id: "EV001", source_id: "S", description: "Distância mediana", value: "", unit: "km", period: "2026-11", scope: "", provenance: "real_aggregate", verification_state: "reported_by_source" }],
+    });
+    expect(items[0].value).toBeNull();
+    expect(items[0].scope).toBeNull();
+    expect(parseMarketEvidence("nope")).toEqual([]);
+  });
+
+  it("treats a missing endpoint as absent and renders nothing", async () => {
+    const { loadMarketEvidence } = await import("./marketEvidence");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
+    expect(await loadMarketEvidence()).toEqual({ status: "absent" });
+    const { MarketContext } = await import("./MarketContext");
+    const { container } = render(<MarketContext />);
+    await act(async () => {});
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("shows source and provenance when evidence is present", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => [{ evidence_id: "EV001", source_id: "Q11.2-minimal-data:DS01", description: "Distância mediana", value: 2.8, unit: "km", period: "2026-11", provenance: "real_aggregate", verification_state: "reported_by_source" }],
+      }),
+    );
+    const { MarketContext } = await import("./MarketContext");
+    render(<MarketContext />);
+    expect(await screen.findByText("Contexto de mercado")).toBeTruthy();
+    expect(screen.getByText(/Q11.2-minimal-data:DS01/)).toBeTruthy();
+    expect(screen.getByText(/Agregado real de mercado/)).toBeTruthy();
+  });
+});

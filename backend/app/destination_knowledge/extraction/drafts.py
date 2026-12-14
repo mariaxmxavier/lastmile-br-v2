@@ -42,6 +42,7 @@ def build_draft(
     created_at: str,
     config: ExtractionConfig | None,
     grounding: GroundingResult | None,
+    fallback_reason: str | None = None,
 ) -> dict[str, Any]:
     """Assemble a live or manual draft.
 
@@ -53,6 +54,9 @@ def build_draft(
         created_at: UTC timestamp assigned by the caller.
         config: Pinned config for live drafts; ``None`` otherwise.
         grounding: Grounded values for live drafts; ``None`` for manual drafts.
+        fallback_reason: Why a live attempt fell back (``timeout``,
+            ``connection_error``, ``invalid_json``, ``schema_error`` or
+            ``ungrounded``); ``None`` when nothing failed.
 
     Returns:
         A JSON-compatible draft mapping.
@@ -96,6 +100,7 @@ def build_draft(
         "report_id": report_id,
         "source_date": source_date,
         "mode": mode,
+        "fallback_reason": fallback_reason,
         "model_config": config.as_model_config() if config else dict(NO_MODEL_CONFIG),
         "candidate_fields": candidates,
         "unknowns": unknowns,
@@ -112,6 +117,7 @@ def build_fixture_draft(
     source_date: str | None,
     created_at: str,
     case: FixtureCase,
+    fallback_reason: str | None = None,
 ) -> dict[str, Any]:
     """Build a fixture-mode draft: every field unknown, labelled with the research case type.
 
@@ -121,6 +127,7 @@ def build_fixture_draft(
         source_date: Report source date, or ``None``.
         created_at: UTC timestamp assigned by the caller.
         case: The research case matched by report text.
+        fallback_reason: Why the live model failed, or ``None`` if fixture was requested.
 
     Returns:
         A JSON-compatible draft mapping with mode ``fixture``.
@@ -142,6 +149,7 @@ def build_fixture_draft(
         "report_id": report_id,
         "source_date": source_date,
         "mode": "fixture",
+        "fallback_reason": fallback_reason,
         "model_config": dict(NO_MODEL_CONFIG) | {"runtime": "fixture"},
         "candidate_fields": [],
         "unknowns": unknowns,
@@ -149,3 +157,4 @@ def build_fixture_draft(
         "review": {"status": "pending", "decision": None, "reviewed_at": None},
         "created_at": created_at,
     }
+
